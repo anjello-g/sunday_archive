@@ -101,11 +101,27 @@
     outline-color: var(--c-paper);
   }
 
-  /* Touch surfaces: never select text or scroll while editing. */
+  /* Touch surfaces: never select text or scroll while editing, and never
+     show the iOS magnifier or image callout over the strip. */
   .no-touch-scroll {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* The one picture a finger is meant to hold: the system's own callout
+     (Add to Photos, Download image) must appear over it, so nothing here
+     blocks the callout, the selection or the browser's touch handling. */
+  .press-hold-picture {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    -webkit-touch-callout: default;
+    -webkit-user-select: auto;
+    user-select: auto;
+    touch-action: auto;
   }
 
   /* Honor reduced motion globally. Animations keep their `both` fill, so
@@ -929,6 +945,190 @@
     }
   }
 
+  /* ---- Studio: the desk the strip lies on. ---- */
+  .studio-desk {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    padding: 80px 16px 112px;
+  }
+
+  /* ---- Studio on a phone (under 640 px): the tool sheet is a bottom sheet
+     at most 40% of the screen high, with a handle to drag it away. The strip
+     keeps the room above it (--sheet-h is the sheet's measured height, --kb
+     the keyboard's), so it is never covered. ---- */
+  .sheet-grab {
+    display: none;
+  }
+  @media (max-width: 639.98px) {
+    .studio-desk {
+      padding: 68px 12px 92px;
+    }
+    .studio[data-sheet-open="true"] .studio-desk {
+      padding-bottom: calc(92px + var(--kb, 0px) + var(--sheet-h, 0px) + 8px);
+    }
+    .tool-sheet {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 92px + var(--kb, 0px));
+      width: 100%;
+      height: auto;
+      max-height: 40dvh;
+      border-left: 0;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -12px 32px rgba(27, 26, 23, 0.14);
+      transform: translateY(calc(100% + 140px));
+    }
+    .tool-sheet[data-open="true"] {
+      transform: translateY(var(--grab, 0px));
+    }
+    .tool-sheet[data-grabbing="true"] {
+      transition: none;
+    }
+    .sheet-grab {
+      display: grid;
+      place-items: center;
+      flex: none;
+      height: 28px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .sheet-grab-bar {
+      width: 44px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--c-line);
+    }
+  }
+
+  /* ---- Studio: the selection frame and its handles. Handles are 28 px
+     wide inside a 44 px hit area: a finger never has to aim. The frame is
+     plain until a finger lands on it; the ghost is the copy that moves while
+     the finger is down (moved with a transform, on the GPU). ---- */
+  .studio-frame-wrap {
+    position: absolute;
+    pointer-events: none;
+  }
+  .studio-frame {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 2px solid #5b7fa6;
+    border-radius: 4px;
+    transform-origin: center;
+    pointer-events: none;
+  }
+  .studio-ghost {
+    position: absolute;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: center;
+    will-change: transform;
+  }
+  .studio-ghost .studio-frame {
+    position: absolute;
+    inset: 0;
+  }
+  .studio-frame-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    filter: drop-shadow(0 6px 10px rgba(27, 26, 23, 0.28));
+  }
+  .studio-handle {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: nwse-resize;
+  }
+  .studio-handle-dot {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fffefc;
+    border: 2px solid #5b7fa6;
+    box-shadow: 0 1px 4px rgba(43, 39, 36, 0.25);
+    color: #5b7fa6;
+  }
+  /* The handles keep a free 44 px square in the middle of the frame, so a
+     finger on a small element drags it instead of catching a handle:
+     --handle-out pushes them further out when the frame is under 88 px. */
+  .studio-handle[data-corner="tl"] { left: calc(-22px - var(--handle-out, 0px)); top: calc(-22px - var(--handle-out, 0px)); cursor: nwse-resize; }
+  .studio-handle[data-corner="tr"] { right: calc(-22px - var(--handle-out, 0px)); top: calc(-22px - var(--handle-out, 0px)); cursor: nesw-resize; }
+  .studio-handle[data-corner="bl"] { left: calc(-22px - var(--handle-out, 0px)); bottom: calc(-22px - var(--handle-out, 0px)); cursor: nesw-resize; }
+  .studio-handle[data-corner="br"] { right: calc(-22px - var(--handle-out, 0px)); bottom: calc(-22px - var(--handle-out, 0px)); cursor: nwse-resize; }
+  .studio-handle[data-corner="rotate"] {
+    left: 50%;
+    top: calc(-22px - var(--handle-out, 0px));
+    margin-left: -22px;
+    cursor: grab;
+  }
+  .studio-tools {
+    position: absolute;
+    left: 0;
+    top: calc(-52px - var(--handle-out, 0px));
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+  }
+  .studio-tools[data-side="bottom"] {
+    top: auto;
+    bottom: calc(-52px - var(--handle-out, 0px));
+  }
+  /* A selected frill has no frame: its pair sits inside the strip, on its first band. */
+  .studio-frill-tools {
+    position: absolute;
+    pointer-events: none;
+  }
+  .studio-tools[data-side="inside"] {
+    top: 8px;
+    left: 8px;
+  }
+  .studio-tool {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: #fffefc;
+    border: 2px solid #5b7fa6;
+    box-shadow: 0 1px 4px rgba(43, 39, 36, 0.25);
+    color: #5b7fa6;
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  /* The ghost's handles are a picture of the real ones: they never take a touch. */
+  .studio-ghost .studio-handle,
+  .studio-ghost .studio-tools {
+    pointer-events: none;
+  }
+  /* A frill is selected on the bands it paints. */
+  .studio-band {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px dashed #5b7fa6;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
   /* ---- Export: the print counter ticket. A paper card with a dashed tear
      line, a counter number and the strip that just printed. ---- */
   .ticket {
@@ -1553,6 +1753,25 @@
   inset: 0;
   transition: transform 220ms ease-out;
   will-change: transform;
+}
+/* Battery: the wall's drift and the Start pill's breathing stop while the
+   page is hidden (flag set by BoothWall) and under reduced motion. On a
+   phone at most four strips move; the rest hang still. */
+html[data-wall-paused] .wall-parallax *,
+html[data-wall-paused] .anim-breathe {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-parallax * ,
+  .anim-breathe {
+    animation: none !important;
+  }
+}
+@media (max-width: 639px) {
+  .wall-strip:nth-child(n + 5),
+  .wall-strip:nth-child(n + 5) * {
+    animation: none !important;
+  }
 }
 
 @keyframes sa-slot-spring {

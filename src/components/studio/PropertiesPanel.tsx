@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { AnyElement, TextElement, PhotoSlotElement, StickerElement } from "@/types";
+import type { AnyElement, TextElement, PhotoSlotElement, StickerElement, FrillElement } from "@/types";
 
 interface PropertiesPanelProps {
   element: AnyElement | null;
@@ -23,6 +23,13 @@ const FILTERS: Array<{ id: "none" | "warm" | "film" | "bw" | "soft"; label: stri
   { id: "soft", label: "Soft" },
 ];
 
+const FRILL_EDGES: Array<{ id: FrillElement["edge"]; label: string }> = [
+  { id: "top", label: "Top" },
+  { id: "bottom", label: "Bottom" },
+  { id: "sides", label: "Sides" },
+  { id: "frame", label: "Frame" },
+];
+
 export function PropertiesPanel({ element, onUpdate, onClose }: PropertiesPanelProps) {
   if (!element) {
     return (
@@ -33,6 +40,9 @@ export function PropertiesPanel({ element, onUpdate, onClose }: PropertiesPanelP
   const isText = element.type === "text";
   const isPhoto = element.type === "photo-slot";
   const isSticker = element.type === "sticker";
+  // A frill lies along an edge of the strip: it is not moved or turned, only
+  // its edge, its strength or its asset can change.
+  const isFrill = element.type === "frill";
 
   return (
     <div className="flex flex-col gap-3 px-3 py-3">
@@ -53,6 +63,7 @@ export function PropertiesPanel({ element, onUpdate, onClose }: PropertiesPanelP
             aria-label="Opacity"
           />
         </Field>
+        {!isFrill && (
         <Field label={`Rotation ${Math.round(element.rotation ?? 0)}°`}>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <button
@@ -82,12 +93,37 @@ export function PropertiesPanel({ element, onUpdate, onClose }: PropertiesPanelP
             </button>
           </div>
         </Field>
+        )}
       </div>
 
       {isSticker && <StickerProps el={element as StickerElement} onUpdate={onUpdate} />}
       {isText && <TextProps el={element as TextElement} onUpdate={onUpdate} />}
       {isPhoto && <PhotoProps el={element as PhotoSlotElement} onUpdate={onUpdate} />}
+      {isFrill && <FrillProps el={element as FrillElement} onUpdate={onUpdate} />}
     </div>
+  );
+}
+
+// Which edge of the strip a frill lies along. Each chip is a 44 px target.
+function FrillProps({ el, onUpdate }: { el: FrillElement; onUpdate: (p: Partial<FrillElement>) => void }) {
+  const edge = el.edge ?? "sides";
+  return (
+    <Field label="Edge">
+      <div className="grid grid-cols-4 gap-2">
+        {FRILL_EDGES.map((e) => (
+          <button
+            key={e.id}
+            type="button"
+            aria-label={`${e.label} edge`}
+            aria-pressed={edge === e.id}
+            onClick={() => onUpdate({ edge: e.id })}
+            className={`text-[12px] py-2 min-h-[44px] rounded-md border-2 ${edge === e.id ? "border-rose-deep bg-blush/30" : "border-black/5 bg-cream"}`}
+          >
+            {e.label}
+          </button>
+        ))}
+      </div>
+    </Field>
   );
 }
 

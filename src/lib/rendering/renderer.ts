@@ -27,6 +27,7 @@ import {
   drawPaperGrain,
   drawStripCorners,
   drawSafeMarginGuide,
+  noteDrawnText,
 } from "./draw";
 import { planTextLayout, planStickers } from "./layout";
 import { loadAssetImage, awaitImage } from "./assets";
@@ -142,6 +143,24 @@ export function renderStrip(
   const textLayout = planTextLayout(ctx, elements, template, layoutId, shapeId);
   const stickerPlan = planStickers(ctx, elements, textLayout.bands, textLayout.placed, textLayout.plan, targetW, targetH);
   ctx.restore();
+  // Remember where each planned line sits, so the editor outlines and
+  // hit-tests it there rather than at its authored box.
+  for (const el of elements) {
+    if (el.type !== "text") continue;
+    const planned = textLayout.plan.get(el.id);
+    if (planned) {
+      noteDrawnText(
+        el,
+        {
+          x: planned.x ?? 0,
+          y: planned.y ?? 0,
+          w: planned.width ?? 0,
+          h: planned.height ?? 0,
+        },
+        planned
+      );
+    }
+  }
   if (process.env.NODE_ENV !== "production" && typeof window !== "undefined" && (window as any).__trackLayout) {
     (window as any).__lastLayout = {
       bands: textLayout.bands.map((b) => ({
@@ -219,5 +238,5 @@ if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
 // The public surface the app imports (unchanged by the split).
 export type { PhotoSource, RenderOptions } from "./types";
 export { loadAssetImage, awaitImage, awaitFonts, fontUsesFor, getCSSFont } from "./assets";
-export { resolveElementBox, resolveElementPos, roundRect } from "./draw";
+export { resolveElementBox, resolveElementPos, resolveTextBox, resolveTextLine, roundRect } from "./draw";
 export type { StickerAnchor } from "./draw";

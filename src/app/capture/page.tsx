@@ -29,7 +29,8 @@ import { ShutterButton } from "@/components/capture/ShutterButton";
 import { TimerPill } from "@/components/capture/TimerPill";
 import { BackdropPicker } from "@/components/select/BackdropPicker";
 import { flyThumb } from "@/lib/capture/flyThumb";
-import { blobToImage, captureFrame, useCamera } from "@/lib/capture/useCamera";
+import { blobToImage, captureShot, useCamera } from "@/lib/capture/useCamera";
+import { raiseForStill, waitForVideoWidth } from "@/lib/capture/lowPowerCamera";
 import { FILTERS, cssFilter } from "@/lib/capture/filters";
 import { playShutterClick, playTick } from "@/lib/capture/sound";
 import { BACKDROP_INK, BACKDROP_SURFACE, useBackdrop } from "@/lib/backdrop";
@@ -175,43 +176,58 @@ export default function CapturePage() {
   // One take: timer, flash, capture, and the shot drops into its slot.
   // Resolves "cancelled" if the person cancelled during the timer, "pick" if
   // this was a retake asked for from Pick, and "ok" otherwise.
+  //
+  // The still is a camera photo where the browser can take one (Chrome), and
+  // otherwise a frame of the preview. For the frame, the track is asked for
+  // its largest size while the timer runs, so the shot is taken at once and
+  // the preview goes back to 720p right after.
   const takeOne = useCallback(
     async (v: HTMLVideoElement, runId: number): Promise<"ok" | "cancelled" | "pick"> => {
       setRingKey((k) => k + 1);
-      for (let n = countdownSeconds; n > 0; n--) {
-        setCount(n);
-        if (soundOn) playTick(n === 1);
-        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-          navigator.vibrate?.(n === 1 ? 24 : 8);
+      const track = cam.stream?.getVideoTracks()[0];
+      let releaseStill: (() => Promise<void>) | null = null;
+      if (countdownSeconds > 0 && track && track.readyState === "live" && !cam.canTakeStill) {
+        releaseStill = await raiseForStill(track);
+        await waitForVideoWidth(v, 1280, 800);
+      }
+      try {
+        for (let n = countdownSeconds; n > 0; n--) {
+          setCount(n);
+          if (soundOn) playTick(n === 1);
+          if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+            navigator.vibrate?.(n === 1 ? 24 : 8);
+          }
+          await sleep(1000);
+          if (runRef.current !== runId) return "cancelled";
         }
-        await sleep(1000);
+        setPhase("shooting");
+        flash();
+        if (soundOn) playShutterClick();
+        const blob = await captureShot(v, track, { mirror: showMirror, filter: showFilter, ratio: shapeRatio });
+        const img = await blobToImage(blob);
+        const store = useSessionStore.getState();
+        const retake = store.retakeSlot;
+        const targetIndex = retake !== null && retake < store.shots.length ? retake : store.shots.length;
+        const slotEl = document.querySelector(
+          `[aria-label^="Strip slots"] [data-slot-index="${targetIndex}"]`
+        ) as HTMLElement | undefined;
+        await flyThumb(v, slotEl ?? null, img.src);
         if (runRef.current !== runId) return "cancelled";
+        const photo = { img, width: img.naturalWidth, height: img.naturalHeight, blob };
+        const fromPick = store.retakeFrom === "pick";
+        if (retake !== null && retake < store.shots.length) {
+          store.replaceShot(retake, photo);
+        } else {
+          store.pushShot(photo);
+        }
+        store.setRetakeSlot(null, null);
+        if (!getPref("coachSeen", false)) setPref("coachSeen", true);
+        return fromPick ? "pick" : "ok";
+      } finally {
+        await releaseStill?.();
       }
-      setPhase("shooting");
-      flash();
-      if (soundOn) playShutterClick();
-      const blob = await captureFrame(v, { mirror: showMirror, filter: showFilter, ratio: shapeRatio });
-      const img = await blobToImage(blob);
-      const store = useSessionStore.getState();
-      const retake = store.retakeSlot;
-      const targetIndex = retake !== null && retake < store.shots.length ? retake : store.shots.length;
-      const slotEl = document.querySelector(
-        `[aria-label^="Strip slots"] [data-slot-index="${targetIndex}"]`
-      ) as HTMLElement | undefined;
-      await flyThumb(v, slotEl ?? null, img.src);
-      if (runRef.current !== runId) return "cancelled";
-      const photo = { img, width: img.naturalWidth, height: img.naturalHeight, blob };
-      const fromPick = store.retakeFrom === "pick";
-      if (retake !== null && retake < store.shots.length) {
-        store.replaceShot(retake, photo);
-      } else {
-        store.pushShot(photo);
-      }
-      store.setRetakeSlot(null, null);
-      if (!getPref("coachSeen", false)) setPref("coachSeen", true);
-      return fromPick ? "pick" : "ok";
     },
-    [countdownSeconds, showFilter, showMirror, soundOn, shapeRatio]
+    [cam.stream, cam.canTakeStill, countdownSeconds, showFilter, showMirror, soundOn, shapeRatio]
   );
 
   const resetRun = useCallback(() => {

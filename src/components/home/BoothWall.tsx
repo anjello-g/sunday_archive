@@ -190,7 +190,15 @@ export function BoothWall() {
 
   useEffect(() => {
     let frame = 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Hidden (another app, the lock screen) or reduced motion: the wall
+    // stays still. The flag on <html> pauses the strips' drift and the
+    // Start pill's breathing in CSS for the same time.
+    const onVis = () => document.documentElement.toggleAttribute("data-wall-paused", document.visibilityState === "hidden");
+    onVis();
+    document.addEventListener("visibilitychange", onVis);
     const onMove = (e: PointerEvent) => {
+      if (document.hidden || reduce.matches) return;
       const x = (e.clientX / window.innerWidth - 0.5) * 2;
       const y = (e.clientY / window.innerHeight - 0.5) * 2;
       window.cancelAnimationFrame(frame);
@@ -199,6 +207,8 @@ export function BoothWall() {
     window.addEventListener("pointermove", onMove);
     return () => {
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("visibilitychange", onVis);
+      document.documentElement.removeAttribute("data-wall-paused");
       window.cancelAnimationFrame(frame);
     };
   }, []);

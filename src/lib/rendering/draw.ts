@@ -6,6 +6,7 @@ import { PALETTE } from "@/lib/color";
 import { SAFE_MARGIN_PX } from "@/lib/layouts";
 import { drawPatternOverlay, drawLinearGradient, drawRadialGradient } from "./patterns";
 import { imageCache, loadAssetImage, getCSSFont, expandDateTokens } from "./assets";
+import { getLookedBitmap, gradePixels, photoSize, type Look, type PhotoImage } from "./photoBitmapCache";
 import type { PhotoSource } from "./types";
 import type {
   AnyElement,
@@ -76,6 +77,38 @@ export function resolveElementPos(
   return { x: box.x, y: box.y };
 }
 
+// Where the renderer last placed a text line on the layout being viewed. A
+// template's lines are re-planned into the header and footer bands of each
+// layout, so the place they are drawn can differ from their authored box;
+// the studio outlines and hit-tests them where they are drawn.
+const drawnTextBox = new WeakMap<object, Rect4>();
+// The planned line itself (font size and width adapted to the layout), so a
+// copy of it can be drawn elsewhere — the studio's drag overlay — exactly as
+// the strip draws it.
+const drawnTextLine = new WeakMap<object, TextElement>();
+
+/** Called by the renderer with the planned box and line of a template text. */
+export function noteDrawnText(el: object, box: Rect4, line?: TextElement): void {
+  drawnTextBox.set(el, box);
+  if (line) drawnTextLine.set(el, line);
+}
+
+/** The text as the strip last drew it: the planned line when the renderer
+ * gave it one, otherwise the element itself. */
+export function resolveTextLine(el: TextElement): TextElement {
+  return drawnTextLine.get(el) ?? el;
+}
+
+/** The box a text is drawn in on a canvas of this size: its planned box when
+ * the renderer gave it one, otherwise its own coordinates. */
+export function resolveTextBox(
+  el: Pick<AnyElement, "x" | "y" | "width" | "height">,
+  canvasW: number,
+  canvasH: number
+): Rect4 {
+  return drawnTextBox.get(el) ?? resolveElementBox(el, canvasW, canvasH);
+}
+
 // Die-cut pass: a paper silhouette just wider than the sticker, so every
 // sticker reads as a cut-out sticker no matter its shape.
 const silhouetteCache = new Map<string, HTMLCanvasElement>();
@@ -109,7 +142,9 @@ function drawPhotoCover(
   } = {}
 ) {
   const { x, y, w, h } = slot;
-  if (!photo.img || photo.img.naturalWidth === 0) {
+  // The editor draws a preview-sized copy when it has one; export draws the photo.
+  const img = photo.preview ?? photo.img;
+  if (!img || photoSize(img).w === 0) {
     // Placeholder for empty slot.
     ctx.save();
     ctx.fillStyle = "rgba(27, 26, 23, 0.06)";
@@ -123,8 +158,7 @@ function drawPhotoCover(
     return;
   }
 
-  const iw = photo.img.naturalWidth;
-  const ih = photo.img.naturalHeight;
+  const { w: iw, h: ih } = photoSize(img);
   const scale = Math.max(w / iw, h / ih) * (opts.zoom ?? 1);
   const dw = iw * scale;
   const dh = ih * scale;
@@ -135,65 +169,34 @@ function drawPhotoCover(
   // Clip to slot bounds. Filters applied per-iPad notes — never rely on
   // ctx.filter for the actual look, but for the "none" preset we skip it.
   if (opts.filter && opts.filter !== "none") {
-    applyPhotoFilter(ctx, photo.img, dx, dy, dw, dh, opts.filter);
+    applyPhotoFilter(ctx, img, dx, dy, dw, dh, opts.filter);
   } else {
-    ctx.drawImage(photo.img, dx, dy, dw, dh);
+    ctx.drawImage(img, dx, dy, dw, dh);
   }
   ctx.restore();
 }
 
+// The look is applied once per photo, look and size (photoBitmapCache); here
+// it is only placed. The graded bitmap has the same pixels the per-render
+// pass used to produce, so the strip is unchanged.
 function applyPhotoFilter(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+  img: PhotoImage,
   dx: number,
   dy: number,
   dw: number,
   dh: number,
-  filter: "warm" | "film" | "bw" | "soft" | "cool"
+  filter: Look
 ) {
-  // Implement filters with offscreen drawing so Safari does not need ctx.filter.
-  const off = document.createElement("canvas");
-  off.width = Math.max(1, Math.round(dw));
-  off.height = Math.max(1, Math.round(dh));
-  const octx = off.getContext("2d");
-  if (!octx) {
-    ctx.drawImage(img, dx, dy, dw, dh);
+  const w = Math.max(1, Math.round(dw));
+  const h = Math.max(1, Math.round(dh));
+  const graded = getLookedBitmap(img, filter, w, h, gradePixels);
+  if (graded) {
+    ctx.drawImage(graded, dx, dy, dw, dh);
     return;
   }
-  octx.drawImage(img, 0, 0, off.width, off.height);
-  try {
-    const data = octx.getImageData(0, 0, off.width, off.height);
-    const px = data.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const r = px[i], g = px[i + 1], b = px[i + 2];
-      if (filter === "bw") {
-        const v = 0.299 * r + 0.587 * g + 0.114 * b;
-        px[i] = px[i + 1] = px[i + 2] = v;
-      } else if (filter === "warm") {
-        px[i] = Math.min(255, r * 1.08 + 12);
-        px[i + 1] = Math.min(255, g * 1.02 + 4);
-        px[i + 2] = Math.max(0, b * 0.9);
-      } else if (filter === "film") {
-        const v = 0.299 * r + 0.587 * g + 0.114 * b;
-        px[i] = Math.min(255, v * 0.6 + r * 0.4 + 18);
-        px[i + 1] = Math.min(255, v * 0.6 + g * 0.4 + 6);
-        px[i + 2] = Math.min(255, v * 0.6 + b * 0.4 - 6);
-      } else if (filter === "cool") {
-        px[i] = Math.max(0, r * 0.94);
-        px[i + 1] = Math.min(255, g * 1.0 + 2);
-        px[i + 2] = Math.min(255, b * 1.1 + 8);
-      } else if (filter === "soft") {
-        px[i] = r * 0.92 + 235 * 0.08;
-        px[i + 1] = g * 0.92 + 230 * 0.08;
-        px[i + 2] = b * 0.92 + 225 * 0.08;
-      }
-    }
-    octx.putImageData(data, 0, 0);
-    ctx.drawImage(off, dx, dy, dw, dh);
-  } catch {
-    // SecurityError on cross-origin — fall back to plain draw.
-    ctx.drawImage(img, dx, dy, dw, dh);
-  }
+  // The photo could not be read (cross-origin): draw it ungraded.
+  ctx.drawImage(img, dx, dy, dw, dh);
 }
 
 
@@ -325,6 +328,83 @@ export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w
   ctx.closePath();
 }
 
+// The contact shadow under a photo card is the same for every photo drawn
+// into a slot of that size, and shadowBlur is one of the slowest canvas
+// features on a phone. It is baked once per slot, scale and transform into a
+// small sprite and blitted at whole pixels: the same pixels as drawing the
+// shadow each time, for a fraction of the work.
+interface ShadowSprite {
+  canvas: HTMLCanvasElement;
+  x: number; // whole-pixel blit position, in canvas px
+  y: number;
+}
+const shadowSprites = new Map<string, ShadowSprite>();
+const MAX_SHADOW_SPRITES = 24;
+
+function contactShadowSprite(
+  ctx: CanvasRenderingContext2D,
+  slot: { x: number; y: number; w: number; h: number },
+  radius: number,
+  shadow: { color: string; blur: number; x: number; y: number }
+): ShadowSprite | null {
+  const m = ctx.getTransform();
+  // The slot's bounds in canvas pixels under the transform in force.
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity;
+  for (const [ux, uy] of [
+    [slot.x, slot.y],
+    [slot.x + slot.w, slot.y],
+    [slot.x, slot.y + slot.h],
+    [slot.x + slot.w, slot.y + slot.h],
+  ]) {
+    const px = ux * m.a + uy * m.c + m.e;
+    const py = ux * m.b + uy * m.d + m.f;
+    minX = Math.min(minX, px);
+    minY = Math.min(minY, py);
+    maxX = Math.max(maxX, px);
+    maxY = Math.max(maxY, py);
+  }
+  const pad = Math.ceil(shadow.blur * 2 + Math.abs(shadow.x) + Math.abs(shadow.y) + 3);
+  const x = Math.floor(minX) - pad;
+  const y = Math.floor(minY) - pad;
+  const w = Math.ceil(maxX) + pad - x;
+  const h = Math.ceil(maxY) + pad - y;
+  if (!(w > 0 && h > 0) || w * h > 4_000_000) return null;
+
+  const key = [
+    m.a, m.b, m.c, m.d, m.e, m.f,
+    slot.x, slot.y, slot.w, slot.h, radius,
+    shadow.color, shadow.blur, shadow.x, shadow.y,
+  ].join("|");
+  const hit = shadowSprites.get(key);
+  if (hit) return hit;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const sctx = canvas.getContext("2d");
+  if (!sctx) return null;
+  // The same transform, moved to whole pixels: no resampling on the blit.
+  sctx.setTransform(m.a, m.b, m.c, m.d, m.e - x, m.f - y);
+  sctx.shadowColor = shadow.color;
+  sctx.shadowBlur = shadow.blur;
+  sctx.shadowOffsetX = shadow.x;
+  sctx.shadowOffsetY = shadow.y;
+  sctx.fillStyle = PALETTE.white;
+  roundRect(sctx, slot.x, slot.y, slot.w, slot.h, radius);
+  sctx.fill();
+
+  const sprite: ShadowSprite = { canvas, x, y };
+  if (shadowSprites.size >= MAX_SHADOW_SPRITES) {
+    const oldest = shadowSprites.keys().next().value;
+    if (oldest !== undefined) shadowSprites.delete(oldest);
+  }
+  shadowSprites.set(key, sprite);
+  return sprite;
+}
+
 export function drawPhotoSlot(
   ctx: CanvasRenderingContext2D,
   el: PhotoSlotElement,
@@ -360,17 +440,25 @@ export function drawPhotoSlot(
   // Per the design review: always apply a default contact shadow if the
   // template doesn't define one. This gives every photo depth.
   const shadow = frame.shadow ?? DEFAULT_CONTACT_SHADOW;
-  ctx.shadowColor = shadow.color;
-  ctx.shadowBlur = shadow.blur;
-  ctx.shadowOffsetX = shadow.x;
-  ctx.shadowOffsetY = shadow.y;
-  ctx.fillStyle = PALETTE.white;
-  roundRect(ctx, slot.x, slot.y, slot.w, slot.h, frame.cornerRadius);
-  ctx.fill();
-  ctx.shadowColor = "transparent";
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
+  const sprite = contactShadowSprite(ctx, slot, frame.cornerRadius, shadow);
+  if (sprite) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(sprite.canvas, sprite.x, sprite.y);
+    ctx.restore();
+  } else {
+    ctx.shadowColor = shadow.color;
+    ctx.shadowBlur = shadow.blur;
+    ctx.shadowOffsetX = shadow.x;
+    ctx.shadowOffsetY = shadow.y;
+    ctx.fillStyle = PALETTE.white;
+    roundRect(ctx, slot.x, slot.y, slot.w, slot.h, frame.cornerRadius);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+  }
 
   // Clip to the rounded rect, then draw the photo INSIDE this clip.
   ctx.save();
@@ -564,7 +652,15 @@ export function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: numb
 
 // Rounded strip corners with a faint edge shadow — makes the strip feel like
 // a physical card, not a flat rectangle. The radius follows the family.
-export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
+// The pass is a blurred stroke around the whole strip on every render; at
+// preview sizes it is painted once per canvas size and blitted (a blit at
+// 0,0 of a canvas the same size is exact). Large (export) canvases paint
+// directly: they render once, so a sprite would cost more than it saves.
+const edgeSprites = new Map<string, HTMLCanvasElement>();
+const MAX_EDGE_SPRITE_PIXELS = 1_500_000;
+const MAX_EDGE_SPRITES = 4;
+
+function paintStripEdge(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
   ctx.save();
   // Clip to rounded rect so anything outside the corners is hidden.
   ctx.beginPath();
@@ -592,6 +688,36 @@ export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: nu
   ctx.lineWidth = 1;
   ctx.strokeRect(0, 0, w, h);
   ctx.restore();
+}
+
+export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
+  let sprite: HTMLCanvasElement | null = null;
+  if (cw * ch <= MAX_EDGE_SPRITE_PIXELS) {
+    const key = `${cw}x${ch}:${w}:${h}:${radius}`;
+    sprite = edgeSprites.get(key) ?? null;
+    if (!sprite) {
+      const canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      const sctx = canvas.getContext("2d");
+      if (sctx) {
+        paintStripEdge(sctx, w, h, radius);
+        sprite = canvas;
+        if (edgeSprites.size >= MAX_EDGE_SPRITES) {
+          const oldest = edgeSprites.keys().next().value;
+          if (oldest !== undefined) edgeSprites.delete(oldest);
+        }
+        edgeSprites.set(key, canvas);
+      }
+    }
+  }
+  if (sprite) {
+    ctx.drawImage(sprite, 0, 0);
+    return;
+  }
+  paintStripEdge(ctx, w, h, radius);
 }
 
 // Default contact shadow under every photo — replaces the per-template

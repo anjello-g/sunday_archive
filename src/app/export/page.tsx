@@ -13,8 +13,16 @@
 // The brief allows a QR card only if a QR library is approved, and none was,
 // so the fourth card is the Projects wall instead — the strip is already
 // saved there when this screen opens.
+//
+// Saving on a phone (improvement plan, part C): "Save to Photos" and "AirDrop"
+// open the system share sheet with the image file and nothing else, which is
+// the one web route to both Save Image (Photos) and the AirDrop row. "Save as
+// file" is the plain download, which on iPhone and iPad goes to Files. When
+// the sheet is missing (an http:// address, a browser without share) or a
+// share fails, the strip is shown as a picture to press and hold, with the
+// reason in words. A failed share never turns into a silent download.
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { TopBar } from "@/components/ui/TopBar";
 import { PrintMachine, type PrintState } from "@/components/export/PrintMachine";
@@ -22,13 +30,13 @@ import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import {
   renderPrintSheet,
-  tryShareFile,
   downloadBlob,
   suggestFilename,
   renderExportFile,
   type ExportFormat,
   type ExportOptions,
 } from "@/lib/exporter";
+import { checkShareSupport, createFileCache, isAndroid, isIOS, shareImageFile } from "@/lib/exporter/share";
 import {
   renderStrip,
   awaitFonts,
@@ -45,13 +53,21 @@ import { useHydrated } from "@/lib/useHydrated";
 import { usePref } from "@/lib/storage/prefs";
 import { startPrinterSounds, stopPrinterSounds } from "@/lib/exporter/printSound";
 import { getTemplate } from "@/lib/templates";
-import { Download, FolderOpen, Images, Printer, RotateCcw, Share2, AlertTriangle } from "lucide-react";
+import { Download, FolderOpen, Images, Printer, RotateCcw, Share2, AlertTriangle, X } from "lucide-react";
 
 const FORMATS: Array<{ id: ExportFormat; label: string }> = [
   { id: "png", label: "PNG" },
   { id: "jpeg", label: "JPEG" },
   { id: "pdf", label: "PDF" },
 ];
+
+// What is kept ready between taps: the file, the settings it was made for,
+// and a URL for showing it as a picture.
+interface Prepared {
+  key: string;
+  file: File;
+  url: string;
+}
 
 // Paper confetti bits for the print-out success moment (mini-interaction 14).
 const CONFETTI: Array<{
@@ -110,24 +126,25 @@ export default function ExportPage() {
   const saveState = useAutosaveOnMount();
   const previewRef = useRef<HTMLCanvasElement | null>(null);
   const [format, setFormat] = useState<ExportFormat>("png");
-  const [scale, setScale] = useState<1 | 2>(1);
+  // 2x by default (1200 x 3600 for a 2x6): sharp on a phone screen, and far
+  // under the 16 megapixel limit iOS puts on a canvas.
+  const [scale, setScale] = useState<1 | 2>(2);
   const [includeBg, setIncludeBg] = useState(true);
   const [cutLine, setCutLine] = useState(false);
   const [status, setStatus] = useState<"idle" | "preparing" | "ready" | "sharing" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState<string>("");
-  // Share support never changes during a visit: read it once, not in an effect.
-  // The lazy read runs on the client's FIRST render, though, while the server
-  // had no navigator — so anything derived from it must wait for hydration
-  // (see dateStamp below) or React reports a hydration mismatch.
-  const [canShare] = useState<boolean>(() => {
-    if (typeof navigator === "undefined") return false;
-    const nav = navigator as any;
-    return typeof nav.canShare === "function" && typeof nav.share === "function";
-  });
   // The counter number on the ticket, fixed for this visit.
   const [counterNo] = useState(() => counterNumber(photos, templateId, layoutId, shapeId));
   // Once a copy has left the app (shared, saved or printed), offer a restart.
   const [done, setDone] = useState(false);
+  // The press-and-hold picture, opened full-screen after a share failed.
+  const [holdOpen, setHoldOpen] = useState(false);
+
+  const hydrated = useHydrated();
+  // Read after hydration only: the server has no navigator, so a value read
+  // on the first client render would not match the HTML.
+  const ios = hydrated && isIOS();
+  const android = hydrated && isAndroid();
 
   // The printing animation: warming → printing → done. It waits for the strip
   // to be drawn (so the paper never prints blank), and never blocks a button.
@@ -199,10 +216,41 @@ export default function ExportPage() {
   const canvasDef = getCanvasForLayout(layoutId, shapeId);
   const stripVars = { "--r": canvasDef.w / canvasDef.h } as CSSProperties;
 
-  // Pre-rendered File — share on tap, no long await inside the user gesture.
-  const preparedFileRef = useRef<File | null>(null);
+  // The file is made before any tap: iOS only opens the share sheet within a
+  // short moment of the tap, so the render can't happen inside it. The cache
+  // keeps one file for the current settings and drops a run that a newer
+  // settings change has made stale.
+  const [cache] = useState(() =>
+    createFileCache<ExportOptions>(async (stale, opts) => {
+      const s = useSessionStore.getState();
+      return renderExportFile(
+        {
+          template: getTemplate(s.templateId),
+          layoutId: s.layoutId,
+          shapeId: s.shapeId,
+          photos: s.photos,
+          elementsOverride: s.elementOverrides,
+          drawBackground: opts.background ?? true,
+        },
+        opts,
+        suggestFilename(s.layoutId, opts.format),
+        stale
+      );
+    })
+  );
+  const [prepared, setPrepared] = useState<Prepared | null>(null);
+  const preparedRef = useRef<Prepared | null>(null);
+  // The settings the file must match: a toggle makes the old file unusable
+  // at once, before the new one has been made.
+  const fileKey = `${format}|${scale}|${includeBg ? 1 : 0}`;
+  const fileReady = status === "ready" && prepared !== null && prepared.key === fileKey;
+  const releasePrepared = useCallback(() => {
+    const p = preparedRef.current;
+    if (p) URL.revokeObjectURL(p.url);
+    preparedRef.current = null;
+  }, []);
+  useEffect(() => releasePrepared, [releasePrepared]);
 
-  const hydrated = useHydrated();
   // The ticket's date. This page is prerendered at build time, so the date is
   // read in the browser once it has hydrated: in the HTML it would be the
   // build day, and every day after it React would flag the mismatch.
@@ -214,12 +262,21 @@ export default function ExportPage() {
       })
     : "";
 
-  // The share capability note follows the same rule (see canShare above).
-  const shareNote = hydrated && !canShare;
+  // Whether the share sheet can be offered here (https://, a browser with a
+  // share sheet, a file type it takes). Read on each render: it is a plain
+  // lookup, and after hydration only (see the date above).
+  const support = hydrated ? checkShareSupport(prepared?.file) : null;
+  const shareOff = support !== null && !support.canShareFile;
+  const shareReason = support?.reason ?? null;
 
-  // Render preview.
+  // Render preview. The first picture comes at once; a later change (the
+  // background switch) waits 300 ms so quick toggles make one render, and a
+  // run that was replaced stops before it draws.
+  const firstPreviewRef = useRef(true);
   useEffect(() => {
     let cancelled = false;
+    const delay = firstPreviewRef.current ? 0 : 300;
+    firstPreviewRef.current = false;
     const render = async () => {
       await awaitFonts();
       const assets = Array.from(
@@ -233,7 +290,9 @@ export default function ExportPage() {
       if (cancelled) return;
       const canvas = previewRef.current;
       if (!canvas) return;
-      const cv = getCanvasForLayout(layoutId);
+      // The shape decides the cut: without it a portrait or square strip
+      // would be previewed at the landscape ratio.
+      const cv = getCanvasForLayout(layoutId, shapeId);
       canvas.width = Math.max(1, Math.round(cv.w * 0.22));
       canvas.height = Math.max(1, Math.round(cv.h * 0.22));
       const ctx = canvas.getContext("2d");
@@ -248,75 +307,81 @@ export default function ExportPage() {
       });
       setPreviewReady(true);
     };
-    render();
+    const t = window.setTimeout(() => {
+      void render();
+    }, delay);
     return () => {
       cancelled = true;
+      window.clearTimeout(t);
     };
   }, [template, layoutId, shapeId, photos, overrides, includeBg]);
 
-  // Detect share capability.
-
-  // Pre-render the export File when format/scale/bg changes.
+  // Make the file for the selected format, size and background. A change
+  // waits 300 ms (so a run of taps makes one file, not one each), and the
+  // run that was replaced is cancelled: its timer is cleared, the cache is
+  // invalidated, and a render already waiting stops at its next step.
   useEffect(() => {
-    let cancelled = false;
-    const prepare = async () => {
+    let stale = true;
+    const t = window.setTimeout(() => {
+      stale = false;
       setStatus("preparing");
       setStatusMsg("Preparing file…");
-      try {
-        const opts: ExportOptions = { format, scale, background: includeBg };
-        const filename = suggestFilename(layoutId, format);
-        const file = await renderExportFile(
-          {
-            template,
-            layoutId,
-            shapeId,
-            photos,
-            elementsOverride: overrides,
-            drawBackground: includeBg,
-          },
-          opts,
-          filename
-        );
-        if (cancelled) return;
-        preparedFileRef.current = file;
-        setStatus("ready");
-        setStatusMsg("");
-      } catch (e: any) {
-        if (cancelled) return;
-        setStatus("error");
-        setStatusMsg(e?.message || "Export failed.");
-      }
-    };
-    prepare();
+      cache
+        .warm({ format, scale, background: includeBg })
+        .then((file) => {
+          if (stale) return;
+          releasePrepared();
+          const next = { key: fileKey, file, url: URL.createObjectURL(file) };
+          preparedRef.current = next;
+          setPrepared(next);
+          setStatus("ready");
+          setStatusMsg("");
+        })
+        .catch((e: unknown) => {
+          if (stale) return;
+          setStatus("error");
+          setStatusMsg((e as Error)?.message || "Export failed.");
+        });
+    }, 300);
     return () => {
-      cancelled = true;
+      stale = true;
+      window.clearTimeout(t);
+      cache.invalidate();
     };
-  }, [format, scale, includeBg, template, layoutId, shapeId, photos, overrides]);
+  }, [cache, format, scale, includeBg, fileKey, releasePrepared]);
 
+  // Save to Photos and AirDrop: the same tap, the same file, only the hint
+  // differs. The share call is the first thing after the tap, with the file
+  // that was made beforehand.
   const onShare = async () => {
-    const file = preparedFileRef.current;
-    if (!file) return;
+    const current = preparedRef.current;
+    if (!current || current.key !== fileKey) return;
     setStatus("sharing");
-    const result = await tryShareFile(file);
-    if (result === "shared") {
+    const outcome = await shareImageFile(current.file);
+    if (outcome === "shared") {
       setStatus("ready");
-      setStatusMsg("Shared.");
+      setStatusMsg("Done.");
       setDone(true);
-    } else if (result === "cancelled") {
+    } else if (outcome === "cancelled") {
       setStatus("ready");
       setStatusMsg("");
-    } else {
-      downloadBlob(file, file.name);
+    } else if (outcome === "unsupported") {
+      // The reason and the press-and-hold picture are already on the card.
       setStatus("ready");
-      setStatusMsg("Saved to downloads.");
-      setDone(true);
+      setStatusMsg(shareReason ?? "Sharing is off here. Press and hold the picture to save it.");
+    } else {
+      // Never a silent download: say what happened and show the picture.
+      setStatus("ready");
+      setStatusMsg("The share sheet did not open. Press and hold the picture to save it.");
+      setHoldOpen(true);
     }
   };
 
   const onDownload = () => {
-    const file = preparedFileRef.current;
-    if (!file) return;
-    downloadBlob(file, file.name);
+    const current = preparedRef.current;
+    if (!current || current.key !== fileKey) return;
+    downloadBlob(current.file, current.file.name);
+    setStatusMsg(ios ? "Saved to Files." : "Saved to downloads.");
     setDone(true);
   };
 
@@ -430,7 +495,7 @@ export default function ExportPage() {
                 </div>
               </div>
               <p className="t-stamp mt-3 text-center text-ink-soft">
-                {cuts} cuts · {template.name} · {format.toUpperCase()}
+                {cuts} cuts · {template.name} · {format.toUpperCase()} · {scale * 300} dpi
               </p>
             </div>
             {/* Three stickers slap on after the release. Each hangs off an edge of
@@ -495,25 +560,14 @@ export default function ExportPage() {
           )}
         </section>
 
-        {/* Share / Save / Print / Strip Wall bento. */}
+        {/* Save to Photos / AirDrop / Save as file / Print / Strip Wall bento. */}
         <section aria-label="Share and save" className="anim-rise col-span-4 min-w-0 md:col-span-6" style={{ "--rise-delay": "120ms" } as CSSProperties}>
           <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
+            {/* Save to Photos: the share sheet with the image file and nothing
+                else, which offers Save Image. With PDF chosen the sheet can
+                only offer Save to Files, so the card says so. */}
             <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "180ms" } as CSSProperties}>
-              <h2 className="t-label">Share</h2>
-              <p className="t-stamp text-ink-soft">AirDrop, Messages, Save Image</p>
-              <Button onClick={onShare} disabled={status !== "ready"} className="w-full justify-center">
-                <Share2 size={18} aria-hidden /> Share the strip
-              </Button>
-              <p className="t-stamp text-ink-soft">On iPhone, Save Image puts the strip in Photos.</p>
-              {/* Only the browser knows whether sharing is supported; the note
-                  appears after hydration so the server HTML always matches. */}
-              {shareNote && <p className="t-stamp text-ink-soft">Sharing is not supported here — use Save.</p>}
-            </div>
-
-            <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "240ms" } as CSSProperties}>
-              <h2 className="t-label">Save</h2>
-              {/* 12 px between chip rows: each chip's 6 px hit halo needs 6 px of
-                  free space above and below to reach a 48 px tap height. */}
+              <h2 className="t-label">{format === "pdf" ? "Save to Files" : "Save to Photos"}</h2>
               <div className="flex flex-wrap gap-x-2 gap-y-3">
                 {FORMATS.map((f) => (
                   <Chip key={f.id} active={format === f.id} onClick={() => setFormat(f.id)} ariaLabel={`Format ${f.label}`}>
@@ -523,8 +577,50 @@ export default function ExportPage() {
                 <Chip active={scale === 1} onClick={() => setScale(1)} ariaLabel="Quality 300 dpi">300 dpi</Chip>
                 <Chip active={scale === 2} onClick={() => setScale(2)} ariaLabel="Quality 600 dpi">600 dpi</Chip>
               </div>
-              <Button variant="secondary" onClick={onDownload} className="w-full justify-center">
-                <Download size={18} aria-hidden /> Save a copy
+              <Button onClick={() => void onShare()} disabled={!fileReady || shareOff} className="w-full justify-center">
+                <Images size={18} aria-hidden /> {format === "pdf" ? "Save to Files" : "Save to Photos"}
+              </Button>
+              <p className="t-stamp text-ink-soft">
+                {format === "pdf"
+                  ? "In the sheet, tap Save to Files. Photos keeps PNG or JPEG only."
+                  : "In the sheet, tap Save Image. The strip lands in Photos."}
+              </p>
+              {shareOff && shareReason !== null && (
+                <div className="flex w-full flex-col gap-2" data-testid="share-fallback">
+                  <p className="t-stamp text-tomato" role="status">
+                    {shareReason}
+                  </p>
+                  <HoldPicture url={prepared?.url ?? null} ios={ios} android={android} compact />
+                </div>
+              )}
+            </div>
+
+            {/* AirDrop: the same tap and file as Save to Photos; only the
+                hint differs. Android has Quick Share in place of AirDrop. */}
+            <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "240ms" } as CSSProperties}>
+              <h2 className="t-label">{ios ? "AirDrop" : "Share"}</h2>
+              <Button onClick={() => void onShare()} disabled={!fileReady || shareOff} className="w-full justify-center">
+                <Share2 size={18} aria-hidden /> {ios ? "AirDrop" : "Share"}
+              </Button>
+              <p className="t-stamp text-ink-soft">
+                {ios
+                  ? "Choose AirDrop, then your device."
+                  : android
+                    ? "Choose Quick Share, then your device."
+                    : "Choose AirDrop (Mac) or your share app, then your device."}
+              </p>
+              <p className="t-stamp text-ink-soft">Sends the same {format === "pdf" ? "PDF" : format.toUpperCase()} file as Save to Files.</p>
+            </div>
+
+            {/* Save as file: the plain download. On iPhone and iPad a download
+                goes to the Files app, never to Photos. */}
+            <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "300ms" } as CSSProperties}>
+              <h2 className="t-label">Save as file</h2>
+              <p className="t-stamp text-ink-soft">
+                {ios ? "Downloads a copy to the Files app, not to Photos." : "Downloads a copy to this device."}
+              </p>
+              <Button variant="secondary" onClick={onDownload} disabled={!fileReady} className="w-full justify-center">
+                <Download size={18} aria-hidden /> Save as file
               </Button>
               <Button variant="secondary" onClick={() => void onGif()} className="w-full justify-center">
                 <Images size={18} aria-hidden /> Save the shots as a GIF
@@ -569,6 +665,51 @@ export default function ExportPage() {
           </div>
         )}
       </div>
+
+      {/* The press-and-hold fallback, full-screen: opened when a share failed
+          (the sheet did not open), so the strip can still be saved. */}
+      {holdOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-paper p-4" role="dialog" aria-modal="true" aria-label="Press and hold to save">
+          <div className="flex items-center justify-between gap-3">
+            <p className="t-label">Press and hold the picture</p>
+            <Button variant="ghost" onClick={() => setHoldOpen(false)} aria-label="Close the picture">
+              <X size={20} aria-hidden />
+            </Button>
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden py-3">
+            <HoldPicture url={prepared?.url ?? null} ios={ios} android={android} />
+          </div>
+        </div>
+      )}
     </main>
+  );
+}
+
+// The press-and-hold fallback: the strip as a plain picture, so the system's
+// own callout (Add to Photos on iPhone and iPad, Download image on Android)
+// appears when a finger holds it. It is shown on the Save to Photos card as
+// soon as sharing turns out to be off, and full-screen after a share failed.
+function HoldPicture({ url, ios, android, compact }: { url: string | null; ios: boolean; android: boolean; compact?: boolean }) {
+  const hint = ios
+    ? "Press and hold the picture, then tap Add to Photos."
+    : android
+      ? "Press and hold the picture, then tap Download image."
+      : "Press and hold the picture, then choose Save image as.";
+  return (
+    <div className="flex w-full flex-col items-center gap-2">
+      {url ? (
+        // A blob URL of the finished file. It has to be a real <img>: the
+        // callout that saves it does not appear over a canvas.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={url}
+          alt="Your strip, ready to press and hold"
+          className={`press-hold-picture ${compact ? "max-h-[46dvh]" : "max-h-[70dvh]"}`}
+        />
+      ) : (
+        <p className="t-stamp text-ink-soft">Preparing the picture…</p>
+      )}
+      <p className="t-stamp text-center text-ink-soft">{hint}</p>
+    </div>
   );
 }

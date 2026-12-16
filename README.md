@@ -117,6 +117,25 @@ The validator at `src/lib/templates/index.ts` runs against every template at mod
 - Web Share is called inside the user tap with a pre-rendered File.
 - Sounds are opt-in and only play after a user gesture.
 
+## Phone notes (improvement plan)
+
+The booth now assumes an iPhone as well as an iPad. What changed, and what to check on the phone:
+
+- Camera: the live preview asks for 1280 × 720 at 24 fps instead of 1080p at 30. The photo for each shot is taken separately: a camera photo where the browser can take one, otherwise a frame with the camera briefly raised to 1080p during the timer. The camera light goes off the moment the app is hidden (another app, the lock screen) and comes back on return. The console shows one line per start: `[Sunday Archive] camera: 1280x720 at 24 fps`.
+- Editor: on a phone (under 640 px) the tools are a bottom sheet of at most 40% of the screen, and the strip fits in the space above it. Handles are 28 px with 44 px touch areas. A frill is chosen by tapping its band; its edge is changed with the Top / Bottom / Sides / Frame chips.
+- Export: "Save to Photos" and "AirDrop" open the system share sheet with the image file only; tap Save Image or pick a device. "Save as file" is a download and goes to Files on iPhone and iPad. When the share sheet is missing (an http:// address, a browser without share) the strip is shown as a picture to press and hold, with the reason in words.
+- Phase 5 of the plan (a Capacitor app wrapper) was not built: it needs a Mac with Xcode and an Apple ID, and the share sheet route already reaches Photos and AirDrop.
+
+Phone checklist (on the phone, over https://):
+
+1. Ten minutes in the booth without the phone getting hot; the camera light is off after switching to another app.
+2. Drag a sticker for ten seconds: smooth, and one Undo puts it back.
+3. Add a sticker with the tool sheet open: the strip stays visible above the sheet.
+4. Tap a text line, a sticker and a frill: each is selected on the first tap; tap the same spot again to get the item underneath.
+5. Change a frill's edge with the four chips.
+6. Export: Save to Photos shows Save Image and the picture lands in Photos, not Files; the AirDrop row is present.
+7. Open the page over http:// on purpose: the app says why sharing is off and offers press and hold.
+
 ## Testing
 
 ```bash

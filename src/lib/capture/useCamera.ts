@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bakeFilter } from "./filters";
+import { bindCameraToVisibility, cameraSettings, hasImageCapture, logCameraSettings, previewConstraints, takeStill } from "./lowPowerCamera";
 import type { BoothFilter } from "@/lib/storage/prefs";
 
 export type CameraStatus = "idle" | "asking" | "granted" | "denied" | "unavailable" | "busy";
@@ -17,17 +18,15 @@ export interface CameraDevice {
 
 export interface UseCameraOptions {
   facingMode?: "user" | "environment";
-  idealWidth?: number;
-  idealHeight?: number;
   mirror?: boolean;
 }
 
+// The live preview is 1280x720 at 24 fps (see lowPowerCamera.ts): a quarter
+// of the pixels and a fifth fewer frames per second than 1080p at 30. The
+// still is taken separately, at full size where the camera allows it.
 export function useCamera(opts: UseCameraOptions = {}) {
   const {
     facingMode = "user",
-    // Ask for 1920x1080 so a 4:3 crop (1440x1080) stays sharp on a 4x6 print.
-    idealWidth = 1920,
-    idealHeight = 1080,
     mirror = true,
   } = opts;
   const [status, setStatus] = useState<CameraStatus>("idle");
@@ -35,9 +34,22 @@ export function useCamera(opts: UseCameraOptions = {}) {
   const [devices, setDevices] = useState<CameraDevice[]>([]);
   const [activeDeviceId, setActiveDeviceId] = useState<string | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
+  // What the camera really gives (width, height, frameRate), for the console
+  // line and for anyone checking the 720p/24 target on a phone.
+  const [settings, setSettings] = useState<Record<string, unknown>>({});
   const streamRef = useRef<MediaStream | null>(null);
+  // The camera is wanted (it was started and not stopped): a return to the
+  // page restarts it. Hidden, the tracks are stopped without clearing this.
+  const wantedRef = useRef(false);
+  // The camera last started, so the restart after a hide uses the same one.
+  const deviceIdRef = useRef<string | undefined>(undefined);
+  // Counts starts. A stream that arrives for a start that has been replaced
+  // by a newer one (a quick double tap, React's double effect run in
+  // development) is stopped at once instead of running unattended.
+  const startSeqRef = useRef(0);
 
-  const stop = useCallback(() => {
+  // Stop the tracks only; the wish to have the camera stays as it is.
+  const halt = useCallback(() => {
     const s = streamRef.current;
     if (s) {
       s.getTracks().forEach((t) => t.stop());
@@ -45,6 +57,11 @@ export function useCamera(opts: UseCameraOptions = {}) {
     }
     setStream(null);
   }, []);
+
+  const stop = useCallback(() => {
+    wantedRef.current = false;
+    halt();
+  }, [halt]);
 
   const enumerate = useCallback(async () => {
     try {
@@ -67,27 +84,45 @@ export function useCamera(opts: UseCameraOptions = {}) {
 
   const start = useCallback(
     async (deviceId?: string) => {
+      const seq = ++startSeqRef.current;
       setStatus("asking");
       setError(null);
+      wantedRef.current = true;
       if (!navigator.mediaDevices?.getUserMedia) {
         setStatus("unavailable");
         return;
       }
       // Stop any prior stream first.
-      stop();
+      halt();
       try {
+        const video = previewConstraints(deviceId ? undefined : facingMode);
         const constraints: MediaStreamConstraints = {
           video: deviceId
-            ? { deviceId: { exact: deviceId }, width: { ideal: idealWidth }, height: { ideal: idealHeight } }
-            : { facingMode, width: { ideal: idealWidth }, height: { ideal: idealHeight } },
+            ? { deviceId: { exact: deviceId }, width: video.width, height: video.height, frameRate: video.frameRate }
+            : video,
           audio: false,
         };
         const s = await navigator.mediaDevices.getUserMedia(constraints);
+        // The camera must not run unattended: the page was hidden while the
+        // prompt was open, the camera was stopped, or a newer start replaced
+        // this one. It is still wanted in the first case, so the return
+        // restarts it.
+        if (seq !== startSeqRef.current || !wantedRef.current || document.visibilityState === "hidden") {
+          s.getTracks().forEach((t) => t.stop());
+          if (seq === startSeqRef.current) setStatus((s) => (s === "asking" ? "idle" : s));
+          return;
+        }
         streamRef.current = s;
         setStream(s);
         setStatus("granted");
         const track = s.getVideoTracks()[0];
-        setActiveDeviceId(track?.getSettings().deviceId);
+        const id = cameraSettings(track).deviceId;
+        setActiveDeviceId(id as string | undefined);
+        // Remembered in a ref too, so the camera restarts on the same device
+        // after the page was hidden, without reading state during render.
+        deviceIdRef.current = id as string | undefined;
+        setSettings(cameraSettings(track));
+        logCameraSettings(track);
         // Now permission is granted — labels are populated.
         await enumerate();
       } catch (e: any) {
@@ -106,7 +141,7 @@ export function useCamera(opts: UseCameraOptions = {}) {
         }
       }
     },
-    [facingMode, idealWidth, idealHeight, stop, enumerate]
+    [facingMode, halt, enumerate]
   );
 
   const switchCamera = useCallback(async () => {
@@ -116,16 +151,19 @@ export function useCamera(opts: UseCameraOptions = {}) {
     await start(next.deviceId);
   }, [devices, activeDeviceId, start]);
 
-  // Recover on visibility return (Phase 3 iPad note).
-  useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState === "visible" && status === "granted" && !streamRef.current) {
-        start(activeDeviceId);
-      }
-    };
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, [status, activeDeviceId, start]);
+  // The camera light goes off the moment the page is hidden (another app, the
+  // lock screen, the page being closed) and comes back on return. Only a
+  // camera that was started is restarted; a refusal is not asked again.
+  const pause = useCallback(() => {
+    halt();
+    setStatus((s) => (s === "granted" || s === "asking" ? "idle" : s));
+  }, [halt]);
+  const resume = useCallback(() => {
+    if (wantedRef.current && !streamRef.current && status !== "denied" && status !== "unavailable" && status !== "busy") {
+      void start(deviceIdRef.current);
+    }
+  }, [start, status]);
+  useEffect(() => bindCameraToVisibility(pause, resume), [pause, resume]);
 
   // Cleanup on unmount.
   useEffect(() => stop, [stop]);
@@ -136,7 +174,9 @@ export function useCamera(opts: UseCameraOptions = {}) {
     devices,
     activeDeviceId,
     error,
+    settings,
     mirror,
+    canTakeStill: hasImageCapture(),
     start,
     stop,
     switchCamera,
@@ -144,31 +184,35 @@ export function useCamera(opts: UseCameraOptions = {}) {
   };
 }
 
-// Capture a single frame from a video element to a JPEG Blob at quality 0.92.
-// The frame is cropped to the strip's cut ratio (centred — 4/3 by default,
-// 3/4 for portrait, 1 for square) before it is saved, so what the booth window
-// shows is exactly what lands on the strip. Optional mirroring (front
-// camera) and booth look (Warm / B&W / Film) are baked in.
-export async function captureFrame(
-  video: HTMLVideoElement,
-  opts: { mirror?: boolean; filter?: BoothFilter; ratio?: number } = {}
-): Promise<Blob> {
-  const vw = video.videoWidth;
-  const vh = video.videoHeight;
-  if (vw === 0 || vh === 0) throw new Error("Video not ready");
-  const ratio = opts.ratio ?? 4 / 3;
-  // The largest ratio rectangle inside the camera frame, centred.
-  let sw = vw;
-  let sh = Math.round(vw / ratio);
-  if (sh > vh) {
-    sh = vh;
-    sw = Math.round(vh * ratio);
+export interface ShotOptions {
+  mirror?: boolean;
+  filter?: BoothFilter;
+  ratio?: number;
+}
+
+/** The largest ratio rectangle inside a w x h frame, centred. */
+function cropFor(w: number, h: number, ratio: number) {
+  let sw = w;
+  let sh = Math.round(w / ratio);
+  if (sh > h) {
+    sh = h;
+    sw = Math.round(h * ratio);
   }
-  const sx = Math.round((vw - sw) / 2);
-  const sy = Math.round((vh - sh) / 2);
-  // Keep the saved frame sharp but bounded (1600x1200 is plenty for 4x6).
-  const outW = Math.min(sw, 1600);
-  const outH = Math.round((outW * sh) / sw);
+  return { sx: Math.round((w - sw) / 2), sy: Math.round((h - sh) / 2), sw, sh };
+}
+
+// Crop to the strip's cut ratio, mirror, bake the look, and keep the frame
+// sharp but bounded (1600x1200 is plenty for 4x6).
+async function encodeShot(
+  w: number,
+  h: number,
+  draw: (ctx: CanvasRenderingContext2D, outW: number, outH: number, crop: ReturnType<typeof cropFor>) => void,
+  opts: ShotOptions
+): Promise<Blob> {
+  const ratio = opts.ratio ?? 4 / 3;
+  const crop = cropFor(w, h, ratio);
+  const outW = Math.min(crop.sw, 1600);
+  const outH = Math.round((outW * crop.sh) / crop.sw);
   const canvas = document.createElement("canvas");
   canvas.width = outW;
   canvas.height = outH;
@@ -178,7 +222,7 @@ export async function captureFrame(
     ctx.translate(outW, 0);
     ctx.scale(-1, 1);
   }
-  ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+  draw(ctx, outW, outH, crop);
   if (opts.filter && opts.filter !== "none") bakeFilter(ctx, opts.filter);
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
@@ -187,6 +231,56 @@ export async function captureFrame(
       0.92
     );
   });
+}
+
+// Capture a single frame from a video element to a JPEG Blob at quality 0.92.
+// The frame is cropped to the strip's cut ratio (centred — 4/3 by default,
+// 3/4 for portrait, 1 for square) before it is saved, so what the booth window
+// shows is exactly what lands on the strip. Optional mirroring (front
+// camera) and booth look (Warm / B&W / Film) are baked in.
+export async function captureFrame(video: HTMLVideoElement, opts: ShotOptions = {}): Promise<Blob> {
+  const vw = video.videoWidth;
+  const vh = video.videoHeight;
+  if (vw === 0 || vh === 0) throw new Error("Video not ready");
+  return encodeShot(vw, vh, (ctx, outW, outH, c) => ctx.drawImage(video, c.sx, c.sy, c.sw, c.sh, 0, 0, outW, outH), opts);
+}
+
+/** A photo from the camera's still capture, treated like a preview frame. */
+async function stillToShot(blob: Blob, opts: ShotOptions): Promise<Blob | null> {
+  let source: ImageBitmap | HTMLImageElement | null = null;
+  try {
+    source = await createImageBitmap(blob, { imageOrientation: "from-image" });
+  } catch {
+    try {
+      source = await blobToImage(blob);
+    } catch {
+      return null;
+    }
+  }
+  try {
+    const img = source;
+    return await encodeShot(img.width, img.height, (ctx, outW, outH, c) => ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, 0, 0, outW, outH), opts);
+  } finally {
+    if (typeof (source as ImageBitmap).close === "function") (source as ImageBitmap).close();
+  }
+}
+
+/**
+ * The photo for one shot. Where the browser has ImageCapture (Chrome on
+ * Android and on computers) it is a full-size photo from the camera, taken
+ * next to the 720p preview; elsewhere (Safari on iPhone and iPad) it is a
+ * frame of the preview video, which the caller may have raised to a larger
+ * size first with `raiseForStill`.
+ */
+export async function captureShot(video: HTMLVideoElement, track: MediaStreamTrack | undefined, opts: ShotOptions = {}): Promise<Blob> {
+  if (track && track.readyState === "live" && hasImageCapture()) {
+    const still = await takeStill(track);
+    if (still) {
+      const shot = await stillToShot(still, opts);
+      if (shot) return shot;
+    }
+  }
+  return captureFrame(video, opts);
 }
 
 // Decode a Blob into an HTMLImageElement ready to pass to the renderer.

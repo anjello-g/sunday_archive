@@ -49,35 +49,44 @@ export async function renderExportBlob(
 export async function renderExportFile(
   options: RenderOptions,
   exportOpts: ExportOptions,
-  filename: string
+  filename: string,
+  // Set when the format or size changed while this run was waiting: the
+  // render is dropped instead of finishing a file nobody will use.
+  stale: () => boolean = () => false
 ): Promise<File> {
   if (exportOpts.format === "pdf") {
-    const bytes = await renderExportPDF(options, exportOpts.scale ?? 1);
+    const bytes = await renderExportPDF(options, exportOpts.scale ?? 1, stale);
     // Copy into a fresh ArrayBuffer so File sees an ArrayBuffer, not a
     // possibly-SharedArrayBuffer-backed Uint8Array (TS lib mismatch).
     const buf = new ArrayBuffer(bytes.byteLength);
     new Uint8Array(buf).set(bytes);
     return new File([buf], filename, { type: "application/pdf" });
   }
+  if (stale()) throw new DOMException("Export settings changed", "AbortError");
   const blob = await renderExportBlob(options, exportOpts);
   return new File([blob], filename, { type: blob.type });
 }
 
 // PDF at exact 4 x 6 in (288 x 432 pt). For strips, we use 2 x 6 in (144 x 432 pt).
-export async function renderExportPDF(options: RenderOptions, scale: 1 | 2 = 1): Promise<Uint8Array> {
+export async function renderExportPDF(options: RenderOptions, scale: 1 | 2 = 1, stale: () => boolean = () => false): Promise<Uint8Array> {
   const pdfModule = await import("pdf-lib");
-  const { PDFDocument, rgb } = pdfModule;
+  if (stale()) throw new DOMException("Export settings changed", "AbortError");
+  const { PDFDocument } = pdfModule;
   const canvasDef = getCanvasForLayout(options.layoutId, options.shapeId);
 
-  // Render the strip image first.
+  // Render the strip image first. The canvas is a 1200 x 3600 bitmap at 2x:
+  // it is released as soon as it is encoded, not left for the garbage
+  // collector on a phone with little memory to spare.
+  const canvas = renderToOffscreen(options, scale);
+  assertSafePixelCount(canvas.width, canvas.height);
   const blob = await new Promise<Blob>((resolve, reject) => {
-    const canvas = renderToOffscreen(options, scale);
-    assertSafePixelCount(canvas.width, canvas.height);
     canvas.toBlob(
       (b) => (b ? resolve(b!) : reject(new Error("toBlob failed"))),
       "image/png"
     );
   });
+  canvas.width = 0;
+  canvas.height = 0;
   const bytes = new Uint8Array(await blob.arrayBuffer());
 
   const pdf = await PDFDocument.create();
@@ -138,29 +147,20 @@ export async function renderPrintSheet(
     ctx.stroke();
   }
   return await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(
-      (b) => (b ? resolve(b!) : reject(new Error("toBlob failed"))),
-      "image/png"
-    )
+    canvas.toBlob((b) => {
+      // Both canvases have done their job once the sheet is encoded.
+      stripCanvas.width = 0;
+      stripCanvas.height = 0;
+      canvas.width = 0;
+      canvas.height = 0;
+      if (b) resolve(b);
+      else reject(new Error("toBlob failed"));
+    }, "image/png")
   );
 }
 
-// Try the Web Share API with files (Phase 6 AirDrop path). Returns true on success.
-export async function tryShareFile(file: File): Promise<"shared" | "fallback" | "cancelled"> {
-  const nav = navigator as any;
-  if (!nav.canShare || !nav.share) return "fallback";
-  const shareable = nav.canShare({ files: [file] });
-  if (!shareable) return "fallback";
-  try {
-    await nav.share({ files: [file], title: "Sunday Archive", text: "four cuts, one little memory" });
-    return "shared";
-  } catch (e: any) {
-    if (e?.name === "AbortError") return "cancelled";
-    return "fallback";
-  }
-}
-
-// Open a download link as the iPadOS / desktop fallback.
+// Open a download link: the "Save as file" route. On iPhone and iPad a
+// download lands in the Files app, not in Photos.
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

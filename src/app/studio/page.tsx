@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { StudioCanvas } from "@/components/studio/StudioCanvas";
+import type { DragGeometry } from "@/lib/studio/dragSession";
 import { LayersPanel } from "@/components/studio/LayersPanel";
 import { PropertiesPanel } from "@/components/studio/PropertiesPanel";
 import { BackgroundPanel } from "@/components/studio/BackgroundPanel";
@@ -132,12 +133,14 @@ export default function StudioPage() {
     }
   };
 
-  // Moving or scaling a sticker by hand clears its corner anchor: it becomes
-  // a free element again — where and as large as it was drawn.
-  const moveElement = (id: string, x: number, y: number, size?: { w: number; h: number }) =>
-    patchElement(id, { x, y, width: size?.w, height: size?.h, anchor: undefined } as any);
-  const scaleElement = (id: string, width: number, height: number, rotation: number) =>
-    patchElement(id, { width, height, rotation, anchor: undefined } as any);
+  // A move, resize or rotation that finished on the strip: one gesture, one
+  // undo step. Moving or scaling a sticker by hand clears its corner anchor:
+  // it becomes a free element again, where and as large as it was let go.
+  const commitTransform = (id: string, geometry: DragGeometry) => {
+    if (!mergedElements.some((e) => e.id === id)) return;
+    pushHistory();
+    patchElement(id, { ...geometry, anchor: undefined } as any);
+  };
 
   const onToggleVisible = (id: string) => {
     const el = mergedElements.find((e) => e.id === id);
@@ -252,8 +255,67 @@ export default function StudioPage() {
   const sheetOpen = activeTool !== null || textEditOpen;
   const openToolLabel = textEditOpen ? "Edit text" : activeTool ? TOOLS.find((t) => t.id === activeTool)!.label : "Tools";
 
+  // On a phone the tool sheet is a bottom sheet: the strip keeps the room
+  // above it. Its height feeds the desk through --sheet-h, and the keyboard
+  // (which shrinks the visible viewport on iOS) through --kb.
+  const mainRef = useRef<HTMLElement | null>(null);
+  const sheetRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    const main = mainRef.current;
+    if (!sheet || !main || typeof ResizeObserver === "undefined") return;
+    const update = () => main.style.setProperty("--sheet-h", `${Math.round(sheet.getBoundingClientRect().height)}px`);
+    const observer = new ResizeObserver(update);
+    observer.observe(sheet);
+    update();
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const main = mainRef.current;
+    if (!vv || !main) return;
+    const update = () =>
+      main.style.setProperty("--kb", `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`);
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    update();
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, []);
+
+  // The sheet's handle: drag it down (or tap it) to put the sheet away.
+  const grabRef = useRef<number | null>(null);
+  const closeSheet = () => (textEditOpen ? setSelectedId(null) : setActiveTool(null));
+  const onGrabDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    grabRef.current = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    sheetRef.current?.setAttribute("data-grabbing", "true");
+  };
+  const onGrabMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (grabRef.current === null || !sheetRef.current) return;
+    sheetRef.current.style.setProperty("--grab", `${Math.max(0, e.clientY - grabRef.current)}px`);
+  };
+  const onGrabUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = grabRef.current;
+    grabRef.current = null;
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+    const dy = start === null ? 0 : e.clientY - start;
+    sheet.style.removeProperty("--grab");
+    sheet.removeAttribute("data-grabbing");
+    // Dragged down far enough, or tapped: the sheet goes away. A short drag
+    // only springs back.
+    if (dy >= 48 || Math.abs(dy) < 6) closeSheet();
+  };
+
   return (
-    <main className="screen screen-fixed paper-grain overflow-hidden bg-paper-deep">
+    <main
+      ref={mainRef}
+      className="screen screen-fixed studio paper-grain overflow-hidden bg-paper-deep"
+      data-sheet-open={sheetOpen}
+    >
       {/* Top chips: back, undo, redo — and the yellow Done at the right. */}
       <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-4 pt-4 md:px-6">
         <div className="flex min-w-0 items-center gap-2">
@@ -285,8 +347,9 @@ export default function StudioPage() {
         </div>
       </header>
 
-      {/* The desk: the strip centred on deep paper, with a real shadow. */}
-      <div className="absolute inset-0 z-10 flex items-center justify-center px-4 pt-20 pb-28">
+      {/* The desk: the strip centred on deep paper, with a real shadow. On a
+          phone the strip fits the room left above the tool sheet. */}
+      <div className="studio-desk">
         <StudioCanvas
           template={template}
           layoutId={layoutId}
@@ -295,26 +358,35 @@ export default function StudioPage() {
           elements={mergedElements}
           selectedId={selectedId}
           onSelect={setSelectedId}
-          onMoveElement={moveElement}
-          onScaleElement={scaleElement}
+          onTransform={commitTransform}
+          onDelete={onDelete}
+          onDuplicate={onDuplicate}
           onSwapPhotos={(a, b) => useSessionStore.getState().swapPhotos(a, b)}
         />
       </div>
 
-      {/* Tool sheet: slides in from the right for the active tool. */}
+      {/* Tool sheet: slides in from the right for the active tool, or up
+          from the bottom on a phone. Tapping the strip never closes it. */}
       <aside
+        ref={sheetRef}
         className="tool-sheet"
         data-open={sheetOpen}
         aria-label={`${openToolLabel} panel`}
         inert={!sheetOpen}
       >
+        <div
+          className="sheet-grab"
+          aria-hidden
+          onPointerDown={onGrabDown}
+          onPointerMove={onGrabMove}
+          onPointerUp={onGrabUp}
+          onPointerCancel={onGrabUp}
+        >
+          <span className="sheet-grab-bar" />
+        </div>
         <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3">
           <p className="t-label">{openToolLabel}</p>
-          <IconButton
-            icon={X}
-            label="Close panel"
-            onClick={() => (textEditOpen ? setSelectedId(null) : setActiveTool(null))}
-          />
+          <IconButton icon={X} label="Close panel" onClick={closeSheet} />
         </div>
         <div className="flex-1 overflow-y-auto p-4">
           {textEditOpen && selectedEl?.type === "text" && (
@@ -372,7 +444,7 @@ export default function StudioPage() {
       </aside>
 
       {/* A nudge: the strip's own text is editable. */}
-      {showHint && !selectedId && (
+      {showHint && !selectedId && !sheetOpen && (
         <button
           type="button"
           className="chip absolute bottom-28 left-1/2 z-30 -translate-x-1/2"
