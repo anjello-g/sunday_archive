@@ -16,7 +16,7 @@ let sources: AudioBufferSourceNode[] = [];
 // was scheduled for a run that already ended must never start.
 let generation = 0;
 
-/** Call from a user-gesture handler ("Looks good", "Done") to unlock audio. */
+/** Call from a user-gesture handler ("Looks good", "Done", "Print again") to unlock audio. */
 export function unlockPrintAudio(): void {
   if (typeof window === "undefined") return;
   try {
@@ -24,8 +24,24 @@ export function unlockPrintAudio(): void {
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
-    if (!ctx) ctx = new AC();
-    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    // A context Safari killed (closed, or suspended so long that resume()
+    // refuses) is replaced with a fresh one — inside this tap, so it starts
+    // running. Without this, one suspended context silences every later
+    // export of the session.
+    if (!ctx || ctx.state === "closed") {
+      ctx = new AC();
+      return;
+    }
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => {
+          if (ctx && ctx.state !== "running") ctx = new AC();
+        })
+        .catch(() => {
+          ctx = new AC();
+        });
+    }
   } catch {
     // No WebAudio here; the print stays silent.
   }
@@ -86,4 +102,9 @@ function stopPrinterSources(): void {
     }
   });
   sources = [];
+}
+
+// Dev-only: the checks simulate the pick/studio taps that unlock audio.
+if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+  (window as any).__unlockPrintAudio = unlockPrintAudio;
 }

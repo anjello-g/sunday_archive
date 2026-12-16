@@ -305,16 +305,13 @@ export default function SettingsPage() {
             <div>
               <h2 className="t-stamp mb-2 text-ink-soft">About</h2>
               <p className="text-sm text-ink-soft">
-                <span className="font-semibold text-ink">Sunday Archive</span> — four cuts, one
-                little memory.
+                <span className="font-semibold text-ink">Sunday Archive</span>
               </p>
               <p className="mt-1 text-sm text-ink-soft">
-                An iPad-first Korean four-cut photobooth studio. Local-first: photos stay on your
-                device unless you share them.
+                Your on-the-go photobooth, built with ❤️.
               </p>
-              <p className="mt-2 text-xs text-ink-soft">
-                Built per the asset pack: 6 layouts × 3 shapes, 67 templates in seven families, one
-                Canvas 2D renderer for preview and export.
+              <p className="mt-1 text-sm text-ink-soft">
+                Your photos stay on your device unless you choose to share them.
               </p>
             </div>
             <div>

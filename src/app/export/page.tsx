@@ -52,7 +52,7 @@ import { useAutosaveOnMount } from "@/lib/session/autosave";
 import { clearDraft } from "@/lib/session/draft";
 import { useHydrated } from "@/lib/useHydrated";
 import { usePref } from "@/lib/storage/prefs";
-import { startPrinterSounds, stopPrinterSounds } from "@/lib/exporter/printSound";
+import { startPrinterSounds, stopPrinterSounds, unlockPrintAudio } from "@/lib/exporter/printSound";
 import { getTemplate } from "@/lib/templates";
 import { Download, FolderOpen, Images, Printer, RotateCcw, AlertTriangle, X } from "lucide-react";
 
@@ -189,9 +189,11 @@ export default function ExportPage() {
   }, [printState, soundOn]);
 
   const startOver = () => {
+    // Like Projects' "start new": a fresh run begins at template choice, not
+    // straight back into the booth.
     resetSession();
     void clearDraft();
-    router.push("/");
+    router.push("/select");
   };
 
   // GIF of the shots: one frame per placed photo. It is built in the
@@ -508,7 +510,13 @@ export default function ExportPage() {
           <PrintMachine
             state={printState}
             counterNo={counterNo}
-            onReplay={() => setPrintState("warming")}
+            onReplay={() => {
+              // Safari may have suspended the audio context since the first
+              // print (share sheet, screen lock, background tab). Resume it
+              // inside this tap, or the replay runs silent.
+              unlockPrintAudio();
+              setPrintState("warming");
+            }}
             onSkip={() => setPrintState("done")}
             onFinished={() => setPrintState((s) => (s === "printing" ? "done" : s))}
           >

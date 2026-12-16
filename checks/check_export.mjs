@@ -24,7 +24,7 @@ const check = (ok, label, detail = "") => {
   if (!ok) failed += 1;
 };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--no-sandbox", "--autoplay-policy=no-user-gesture-required"] });
 
 async function openPage(initShare) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -45,6 +45,27 @@ async function openPage(initShare) {
       navigator.share = async () => { const e = new Error("NotAllowedError"); e.name = "NotAllowedError"; throw e; };
     } else if (init === "insecure") {
       Object.defineProperty(window, "isSecureContext", { get: () => false });
+    } else if (init === "audio") {
+      // Track every AudioContext the print machine makes and count scheduled
+      // sounds, so the print-sound flows can be asserted (Safari suspends a
+      // context after the share sheet; a replay or a later export must
+      // recover).
+      window.__acs = [];
+      window.__starts = 0;
+      localStorage.setItem("sunday:soundOn", "true");
+      const OrigAC = window.AudioContext;
+      class TrackedAC extends OrigAC {
+        constructor(...args) {
+          super(...args);
+          window.__acs.push(this);
+        }
+      }
+      window.AudioContext = TrackedAC;
+      const origStart = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        window.__starts += 1;
+        return origStart.apply(this, args);
+      };
     }
   }, initShare);
   const page = await context.newPage();
@@ -286,6 +307,106 @@ async function openPage(initShare) {
   check(JSON.stringify(share.keys) === JSON.stringify(["files"]), "no title or text next to the file (iOS target rules)", share.keys.join(","));
   await page.waitForTimeout(600);
   check(!downloadFired, "no fallback download when the share sheet took it");
+  await context.close();
+}
+
+// 7. Print sounds survive Safari's reality: the audio context gets suspended
+//    after a share sheet or a lock, and can be closed outright. "Print again"
+//    resumes (or replaces) it inside the tap, so a replay and a later export
+//    still sound. And Start over lands on Select, like Projects' "start new".
+{
+  const { context, page } = await openPage("audio");
+  // Real photos, so the strip and the GIF build like a real visit.
+  await page.evaluate(async () => {
+    const shots = [];
+    for (let i = 0; i < 2; i += 1) {
+      const c = document.createElement("canvas");
+      c.width = 400;
+      c.height = 300;
+      const x = c.getContext("2d");
+      x.fillStyle = "#A8D8C8";
+      x.fillRect(0, 0, 400, 300);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.9));
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      await new Promise((r) => {
+        img.onload = r;
+        img.src = url;
+      });
+      shots.push({ img, width: 400, height: 300, blob });
+    }
+    window.__sundayStore.setState({ photos: shots, shots });
+  });
+  // A real person unlocked audio on the way in (pick's "Looks good" or the
+  // studio's "Done" tap); stand in for that tap.
+  await page.evaluate(async () => {
+    window.__unlockPrintAudio();
+    const c = window.__acs[0];
+    if (c && c.state !== "running") await c.resume();
+  });
+  const again = page.getByRole("button", { name: "Print again" });
+  await again.waitFor({ timeout: 30000 });
+  // The mount-time print may have started before this page could unlock
+  // audio (openPage returns late); a print with the context unlocked is what
+  // a real export sounds like, so establish it on the first replay.
+  const baseline = await page.evaluate(() => window.__starts);
+  await again.click();
+  await page.waitForFunction((n) => window.__starts >= n + 2, baseline, { timeout: 30000 });
+  check(true, "a print with unlocked audio chirps (feed + ding)");
+  await again.waitFor({ timeout: 30000 });
+
+  // A suspended context, like after the share sheet: the replay tap must
+  // resume it inside the gesture, or the sounds stay off.
+  await page.evaluate(async () => {
+    await window.__acs[0].suspend();
+  });
+  check(
+    (await page.evaluate(() => window.__acs[0].state)) === "suspended",
+    "context suspended, like after a share sheet"
+  );
+  const suspendedBase = await page.evaluate(() => window.__starts);
+  await again.click();
+  await page.waitForFunction((n) => window.__starts >= n + 2, suspendedBase, { timeout: 30000 });
+  check(true, "Print again replays the sounds after suspension");
+  await again.waitFor({ timeout: 30000 });
+
+  // A closed context — the one Safari kills: the tap swaps in a fresh one,
+  // which is what makes a later export (Start over → shoot → export) sound.
+  await page.evaluate(async () => {
+    await window.__acs[0].close();
+  });
+  const before = await page.evaluate(() => window.__starts);
+  await again.click();
+  await page.waitForFunction((n) => window.__starts >= n + 2, before, { timeout: 30000 });
+  check(true, "Print again sounds on a closed context too (fresh context)");
+  await page.waitForFunction(
+    () => window.__acs.length >= 2 && window.__acs[1].state === "running",
+    null,
+    { timeout: 30000 }
+  );
+  check(true, "the closed context was replaced by a running one");
+  await again.waitFor({ timeout: 30000 });
+
+  // Start over appears after a save; it goes back to template choice
+  // (Select), session reset — like Projects' "start new".
+  await page.waitForFunction(
+    () => [...document.querySelectorAll("button")].some((b) => b.textContent.includes("Save the GIF") && !b.disabled),
+    null,
+    { timeout: 30000 }
+  );
+  const [saved] = await Promise.all([
+    page.waitForEvent("download", { timeout: 30000 }),
+    page.getByRole("button", { name: "Save the GIF as a file" }).click(),
+  ]);
+  check(saved, "the GIF is saved, so Start over appears");
+  await page.getByRole("button", { name: "Start over" }).waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.waitForURL("**/select", { timeout: 30000 });
+  check(true, "Start over lands on the Select page");
+  const storeState = await page.evaluate(() => ({
+    photos: window.__sundayStore.getState().photos.length,
+  }));
+  check(storeState.photos === 0, "Start over resets the session (no photos)");
   await context.close();
 }
 
