@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "id": "denim-days",
+  "name": "Denim Days",
+  "audience": "men",
+  "category": "Cute",
+  "family": "fresh",
+  "tags": [
+    "men",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#BFE3C8",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "polka-dots",
+        "color": "#F2553D",
+        "scale": 1,
+        "opacity": 0.14
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 20,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/daisy.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-1",
+      "type": "frill",
+      "asset": "frills/pearl-dots.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1506,
+      "width": 528,
+      "height": 83,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 64,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1665,
+      "width": 528,
+      "height": 42,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 32,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts.",
+  "photoGrade": "clean"
+}

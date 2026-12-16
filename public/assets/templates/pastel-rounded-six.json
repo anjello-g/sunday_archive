@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "pastel-rounded-six",
+  "name": "Pastel Six",
+  "audience": "soft",
+  "category": "Cute",
+  "family": "fresh",
+  "isNew": true,
+  "tags": [
+    "soft",
+    "cute"
+  ],
+  "layout": {
+    "id": "2x3",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#BFE3C8",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "polka-dots",
+        "color": "#F2553D",
+        "scale": 1,
+        "opacity": 0.14
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 20,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "header",
+      "type": "text",
+      "x": 48,
+      "y": 36,
+      "width": 1104,
+      "height": 126,
+      "align": "center",
+      "text": "six little cuts",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 108,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 48,
+      "y": 1350,
+      "width": 1104,
+      "height": 117,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 90,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 48,
+      "y": 1467,
+      "width": 1104,
+      "height": 63,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 40,
+      "letterSpacing": 0.15,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-family",
+      "type": "frill",
+      "asset": "frills/pearl-dots.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "clean"
+}

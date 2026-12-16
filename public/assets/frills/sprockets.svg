@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 200" preserveAspectRatio="none">
+  <!-- Film sprocket edge: paper rail with ink holes, tiles vertically at 40px -->
+  <rect width="24" height="200" fill="#F5F2EA"/>
+  <g fill="#1B1A17">
+    <rect x="7" y="12" width="10" height="15" rx="3"/>
+    <rect x="7" y="52" width="10" height="15" rx="3"/>
+    <rect x="7" y="92" width="10" height="15" rx="3"/>
+    <rect x="7" y="132" width="10" height="15" rx="3"/>
+    <rect x="7" y="172" width="10" height="15" rx="3"/>
+  </g>
+</svg>

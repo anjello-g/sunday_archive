@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "contact-sheet",
+  "name": "Contact Sheet",
+  "audience": "men",
+  "category": "Film",
+  "family": "scrapbook",
+  "tags": [
+    "men",
+    "film"
+  ],
+  "layout": {
+    "id": "2x3",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#FFD23F",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stripes",
+        "color": "#FFC6D3",
+        "scale": 1,
+        "opacity": 0.2
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 8,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 32,
+      "y": 1296,
+      "width": 1015,
+      "height": 72,
+      "align": "left",
+      "text": "SUNDAY CONTACT SHEET",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 45,
+      "letterSpacing": 0.24,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "x": 32,
+      "y": 1368,
+      "width": 1015,
+      "height": 54,
+      "align": "left",
+      "text": "Sunday Archive",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 36,
+      "letterSpacing": 0.12,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "subtitle-date",
+      "type": "text",
+      "text": "{{date}}",
+      "x": 32,
+      "y": 1429,
+      "width": 1015,
+      "height": 31,
+      "fontSize": 24,
+      "align": "left",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "color": "#1B1A17",
+      "rotation": 0,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "warm-film"
+}

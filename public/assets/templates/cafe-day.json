@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "cafe-day",
+  "name": "Cafe Day",
+  "audience": "unisex",
+  "category": "Cute",
+  "family": "soft",
+  "tags": [
+    "unisex",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#FFC6D3",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#FFFFFF",
+        "scale": 1,
+        "opacity": 0.2
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 28,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/heart.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1506,
+      "width": 528,
+      "height": 83,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontStyle": "italic",
+      "fontWeight": 600,
+      "fontSize": 64,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1665,
+      "width": 528,
+      "height": 42,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 32,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    },
+    {
+      "id": "frill-family",
+      "type": "frill",
+      "asset": "frills/scallop-edge.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts.",
+  "photoGrade": "soft"
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs>
+    <radialGradient id="blossomPetal" cx="0.5" cy="0.3">
+      <stop offset="0%" stop-color="#FBD0DC"/>
+      <stop offset="100%" stop-color="#F5B5C4"/>
+    </radialGradient>
+    <filter id="blossomShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0.5" stdDeviation="0.4" flood-color="#2B2724" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <!-- Die-cut white outline — trace around all 5 petals -->
+  <g fill="none" stroke="#FFFDF9" stroke-width="1.2" filter="url(#blossomShadow)">
+    <circle cx="12" cy="5.5" r="4.8"/>
+    <circle cx="17.5" cy="10" r="4.8"/>
+    <circle cx="15.4" cy="16.6" r="4.8"/>
+    <circle cx="8.6" cy="16.6" r="4.8"/>
+    <circle cx="6.5" cy="10" r="4.8"/>
+  </g>
+  <!-- Petals -->
+  <g>
+    <circle cx="12" cy="5.5" r="4.2" fill="url(#blossomPetal)" stroke="#E89AAE" stroke-width="0.3"/>
+    <circle cx="17.5" cy="10" r="4.2" fill="url(#blossomPetal)" stroke="#E89AAE" stroke-width="0.3"/>
+    <circle cx="15.4" cy="16.6" r="4.2" fill="url(#blossomPetal)" stroke="#E89AAE" stroke-width="0.3"/>
+    <circle cx="8.6" cy="16.6" r="4.2" fill="url(#blossomPetal)" stroke="#E89AAE" stroke-width="0.3"/>
+    <circle cx="6.5" cy="10" r="4.2" fill="url(#blossomPetal)" stroke="#E89AAE" stroke-width="0.3"/>
+  </g>
+  <!-- Center -->
+  <circle cx="12" cy="12" r="2.8" fill="#F4C14E" stroke="#D9A82E" stroke-width="0.3"/>
+  <circle cx="11.2" cy="11.2" r="0.8" fill="#FFE08A"/>
+</svg>

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "scrapbook",
+  "name": "Scrapbook",
+  "audience": "soft",
+  "category": "Cute",
+  "family": "scrapbook",
+  "tags": [
+    "soft",
+    "cute"
+  ],
+  "layout": {
+    "id": "1x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#FFD23F",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stripes",
+        "color": "#FFC6D3",
+        "scale": 1,
+        "opacity": 0.2
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 8,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "header",
+      "type": "text",
+      "x": 48,
+      "y": 63,
+      "width": 1104,
+      "height": 153,
+      "align": "center",
+      "text": "best day ever",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 135,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 48,
+      "y": 1404,
+      "width": 1104,
+      "height": 90,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 40,
+      "letterSpacing": 0.15,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "stk-1",
+      "type": "sticker",
+      "asset": "stickers/washi-tape.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 160,
+      "height": 48,
+      "rotation": -12,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "stk-2",
+      "type": "sticker",
+      "asset": "stickers/ticket-stub.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -5,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "stk-3",
+      "type": "sticker",
+      "asset": "stickers/heart.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 2,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "warm-film"
+}

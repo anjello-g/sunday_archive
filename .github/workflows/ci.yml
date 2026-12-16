@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Chromium for the smoke + golden-image tests (the fake camera flow).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start the dev server
+        run: |
+          npm run dev > dev.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/ > /dev/null && break
+            sleep 1
+          done
+      - name: Smoke test
+        run: node tests/smoke.mjs
+      - name: Golden-image renderer test
+        run: node tests/golden.mjs

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Sunday Archive app icon: a four-cut strip on the booth's blue curtain, with a sun sticker. -->
+  <rect width="512" height="512" rx="120" fill="#3A52E8"/>
+  <circle cx="256" cy="256" r="196" fill="#D9E0FF" opacity="0.12"/>
+  <g transform="rotate(-8 256 256)">
+    <rect x="176" y="92" width="160" height="328" rx="24" fill="#F5F2EA" stroke="#1B1A17" stroke-width="10"/>
+    <rect x="198" y="116" width="116" height="62" rx="10" fill="#D9E0FF" stroke="#1B1A17" stroke-width="6"/>
+    <rect x="198" y="188" width="116" height="62" rx="10" fill="#FFC6D3" stroke="#1B1A17" stroke-width="6"/>
+    <rect x="198" y="260" width="116" height="62" rx="10" fill="#BFE3C8" stroke="#1B1A17" stroke-width="6"/>
+    <rect x="198" y="332" width="116" height="62" rx="10" fill="#FFD23F" stroke="#1B1A17" stroke-width="6"/>
+  </g>
+  <circle cx="396" cy="128" r="46" fill="#FFD23F" stroke="#1B1A17" stroke-width="10"/>
+</svg>

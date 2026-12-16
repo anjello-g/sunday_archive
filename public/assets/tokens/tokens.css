@@ -1,0 +1,72 @@
+/* Sunday Archive — design tokens (redesign brief: "Colour", "Layout and components", "Typography").
+   design-tokens.json next to this file carries the same values and feeds tailwind.config.ts.
+   Palette: blue curtain, cloud paper, sun yellow. Blue and paper carry the
+   interface, yellow is the action, the rest are for strips and stickers. */
+:root {
+  /* Palette */
+  --c-paper: #F5F2EA;          /* Cloud paper — app background, strip paper */
+  --c-paper-deep: #ECE7DA;     /* Paper deep — desk, wells, alt paper */
+  --c-ink: #1B1A17;            /* Ink — text, borders, shadows */
+  --c-ink-soft: #55514A;       /* Ink soft — secondary text */
+  --c-blue: #3A52E8;           /* Booth blue — backdrop, links, focus */
+  --c-mist: #D9E0FF;           /* Blue mist — tint, selected, wells */
+  --c-sun: #FFD23F;            /* Sun — primary button, highlights */
+  --c-blush: #FFC6D3;          /* Blush — soft frames, stickers */
+  --c-tomato: #F2553D;         /* Tomato — alerts, small accents */
+  --c-mint: #BFE3C8;           /* Mint — fresh family, success */
+  --c-white: #FFFFFF;
+  --c-line: rgba(27, 26, 23, 0.12); /* 1 px ink at 12 percent — card borders */
+
+  /* Type */
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "Gaegu", "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --variation-display: "SOFT" 100; /* Fraunces soft terminals for display type */
+
+  /* Type scale (iPad / phone) */
+  --text-body: 17px;
+  --leading-body: 1.5;
+  --text-label: 13px;
+  --leading-label: 1.2;
+  --text-stamp: 12px;
+  --tracking-stamp: 0.12em;
+
+  /* Radius: 12 inputs, 20 cards, 28 sheets, 999 pills. Strips follow their family. */
+  --radius-input: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+
+  /* Shadow: sticker (buttons, chips) and paper (cards) */
+  --shadow-sticker: 3px 3px 0 var(--c-ink);
+  --shadow-sticker-pressed: 1px 1px 0 var(--c-ink);
+  --shadow-paper: 0 10px 24px rgba(27, 26, 23, 0.16), 0 2px 0 rgba(27, 26, 23, 0.08);
+
+  /* Grid: iPad landscape 12 columns / 24 px gutters / 48 px margin; iPad portrait 8 columns;
+     phone 4 columns / 20 px margin. */
+  --grid-margin: 48px;
+  --gutter: 24px;
+  --grid-columns: 12;
+
+  /* Tappable target */
+  --tap: 44px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --grid-margin: 20px;
+    --gutter: 16px;
+    --grid-columns: 4;
+    --text-body: 16px;
+    --text-label: 12px;
+  }
+}
+
+/* iPad portrait and any tablet too narrow for the landscape grid
+   (iPad Pro 12.9 portrait is 1024 px wide and still takes 8 columns). */
+@media (min-width: 768px) and (max-width: 1099px) {
+  :root {
+    --grid-columns: 8;
+  }
+}

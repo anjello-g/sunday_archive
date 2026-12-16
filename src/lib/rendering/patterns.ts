@@ -1,0 +1,232 @@
+// Sunday Archive — pattern tile drawers for Canvas 2D.
+// Re-implements each pattern from pattern-specs.json so colour, scale,
+// rotation and opacity stay editable (you can't recolour an SVG <image>).
+
+import type { Overlay } from "@/types";
+
+interface PatternCtx {
+  ctx: CanvasRenderingContext2D;
+  canvasW: number;
+  canvasH: number;
+  overlay: Overlay;
+}
+
+const TILE_SIZES: Record<string, number> = {
+  "polka-dots": 48,
+  gingham: 48,
+  checker: 48,
+  stripes: 32,
+  "denim-lines": 12,
+  plaid: 60,
+  "neon-grid": 44,
+  "tiny-dots": 40,
+  "stars-night": 70,
+  "paper-grain": 64,
+};
+
+function makeTile(
+  ctx: CanvasRenderingContext2D,
+  draw: (c: CanvasRenderingContext2D, color: string, secondary: string) => void,
+  size: number,
+  color: string,
+  secondary: string
+): CanvasPattern | null {
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const tctx = tile.getContext("2d");
+  if (!tctx) return null;
+  tctx.fillStyle = secondary;
+  tctx.fillRect(0, 0, size, size);
+  draw(tctx, color, secondary);
+  return ctx.createPattern(tile, "repeat");
+}
+
+function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, secondary: string) => void {
+  const size = TILE_SIZES[id] || 48;
+  switch (id) {
+    case "polka-dots":
+      return (c, color) => {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(size / 4, size / 4, size / 9.6, 0, Math.PI * 2);
+        c.arc((3 * size) / 4, (3 * size) / 4, size / 9.6, 0, Math.PI * 2);
+        c.fill();
+      };
+    case "gingham":
+      return (c, color) => {
+        c.globalAlpha = 0.32;
+        c.fillStyle = color;
+        c.fillRect(0, 0, size / 2, size);
+        c.fillRect(0, 0, size, size / 2);
+        c.globalAlpha = 1;
+      };
+    case "checker":
+      return (c, color) => {
+        c.fillStyle = color;
+        c.fillRect(0, 0, size / 2, size / 2);
+        c.fillRect(size / 2, size / 2, size / 2, size / 2);
+      };
+    case "stripes":
+      return (c, color) => {
+        c.fillStyle = color;
+        c.fillRect(0, 0, size / 2, size);
+      };
+    case "denim-lines":
+      return (c, color) => {
+        c.globalAlpha = 0.12;
+        c.fillStyle = color;
+        c.fillRect(0, 0, size / 6, size);
+        c.globalAlpha = 1;
+      };
+    case "plaid":
+      return (c, color) => {
+        c.globalAlpha = 0.12;
+        c.fillStyle = color;
+        c.fillRect(0, 0, size / 5, size);
+        c.fillRect(0, 0, size, size / 5);
+        c.globalAlpha = 1;
+      };
+    case "neon-grid":
+      return (c, color) => {
+        c.strokeStyle = color;
+        c.globalAlpha = 0.25;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(size, 0);
+        c.moveTo(0, 0);
+        c.lineTo(0, size);
+        c.stroke();
+        c.globalAlpha = 1;
+      };
+    case "tiny-dots":
+      return (c, color) => {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(size / 2, size / 2, size / 13, 0, Math.PI * 2);
+        c.fill();
+      };
+    case "stars-night":
+      return (c, color) => {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(size / 5, size / 3.5, 2, 0, Math.PI * 2);
+        c.arc((5 * size) / 7, (5 * size) / 7, 1.5, 0, Math.PI * 2);
+        c.arc(size / 2, size / 9, 1, 0, Math.PI * 2);
+        c.fill();
+      };
+    case "paper-grain":
+      return (c, color) => {
+        c.globalAlpha = 0.08;
+        c.fillStyle = color;
+        [[size / 8, size / 5], [(5 * size) / 8, (3 * size) / 6], [size / 3, (5 * size) / 6]].forEach(
+          ([x, y]) => {
+            c.beginPath();
+            c.arc(x, y, 0.8, 0, Math.PI * 2);
+            c.fill();
+          }
+        );
+        c.globalAlpha = 1;
+      };
+    default:
+      return () => {};
+  }
+}
+
+export function drawPatternOverlay({ ctx, overlay }: PatternCtx): void {
+  const id = overlay.pattern || "";
+  const color = overlay.color || "#FFFFFF";
+  const secondary = overlay.secondaryColor || "#FBF7F2";
+  const size = (TILE_SIZES[id] || 48) * (overlay.scale ?? 1);
+
+  const draw = drawPattern(id);
+  const tile = document.createElement("canvas");
+  tile.width = size;
+  tile.height = size;
+  const tctx = tile.getContext("2d");
+  if (!tctx) return;
+  tctx.fillStyle = secondary;
+  tctx.fillRect(0, 0, size, size);
+  draw(tctx, color, secondary);
+
+  const pattern = ctx.createPattern(tile, "repeat");
+  if (!pattern) return;
+
+  ctx.save();
+  // Cap pattern opacity at 25% per the design review — loud full-opacity
+  // patterns make strips look cheap. Tonal backgrounds beat bright ones.
+  const rawOpacity = overlay.opacity ?? 1;
+  ctx.globalAlpha = Math.min(rawOpacity, 0.25);
+  if (overlay.rotation) {
+    const cx = ctx.canvas.width / 2;
+    const cy = ctx.canvas.height / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate((overlay.rotation * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
+}
+
+export function drawLinearGradient({ ctx, canvasW, canvasH, overlay }: PatternCtx): void {
+  const angle = ((overlay.angle ?? 90) * Math.PI) / 180;
+  const cx = canvasW / 2;
+  const cy = canvasH / 2;
+  const len = Math.abs(canvasW * Math.cos(angle)) / 2 + Math.abs(canvasH * Math.sin(angle)) / 2;
+  const dx = Math.cos(angle) * len;
+  const dy = Math.sin(angle) * len;
+  const grad = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+  const stops = overlay.stops || [
+    ["#FFFFFF", 0],
+    ["#000000", 1],
+  ];
+  stops.forEach(([col, pos]) => grad.addColorStop(pos, col));
+  ctx.save();
+  ctx.globalAlpha = overlay.opacity ?? 1;
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvasW, canvasH);
+  ctx.restore();
+}
+
+export function drawRadialGradient({ ctx, canvasW, canvasH, overlay }: PatternCtx): void {
+  ctx.save();
+  ctx.globalAlpha = overlay.opacity ?? 1;
+  let grad: CanvasGradient;
+  if (Array.isArray(overlay.at)) {
+    // Asset-pack format: { at: [x,y], color, radius } — fade from color
+    // at the center to fully transparent at the radius edge.
+    const cx = overlay.at[0] * canvasW;
+    const cy = overlay.at[1] * canvasH;
+    const r = (overlay.radius ?? 0.4) * Math.hypot(canvasW, canvasH);
+    grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, overlay.color || "#FFFFFF");
+    grad.addColorStop(1, transparentVersion(overlay.color || "#FFFFFF"));
+  } else {
+    const cx = (overlay.cx ?? 0.5) * canvasW;
+    const cy = (overlay.cy ?? 0.5) * canvasH;
+    const r = (overlay.radius ?? 0.7) * Math.hypot(canvasW, canvasH) * 0.5;
+    grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    const stops = overlay.stops || [["#FFFFFF", 0], ["#000000", 1]];
+    stops.forEach(([col, pos]) => grad.addColorStop(pos, col));
+  }
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvasW, canvasH);
+  ctx.restore();
+}
+
+// Convert a #RRGGBB hex color to the equivalent rgba(…,0) for the gradient
+// outer stop so the radial fades to fully transparent rather than to a
+// literal transparent pixel (which Chrome renders as transparent black,
+// producing an unwanted dark fringe).
+function transparentVersion(hex: string): string {
+  const m = /^#([0-9a-fA-F]{6})$/.exec(hex);
+  if (!m) return "rgba(255,255,255,0)";
+  const r = parseInt(m[1].slice(0, 2), 16);
+  const g = parseInt(m[1].slice(2, 4), 16);
+  const b = parseInt(m[1].slice(4, 6), 16);
+  return `rgba(${r},${g},${b},0)`;
+}
+
+export const PATTERN_TILE_SIZES = TILE_SIZES;

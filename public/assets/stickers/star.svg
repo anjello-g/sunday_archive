@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs>
+    <linearGradient id="starGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFD966"/>
+      <stop offset="100%" stop-color="#F4C14E"/>
+    </linearGradient>
+    <filter id="starShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0.5" stdDeviation="0.4" flood-color="#2B2724" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <!-- Die-cut white outline -->
+  <path d="M12 1.8l3.2 7.2 7.8 0.7-5.9 5.1 1.9 7.7L12 18.5 5.1 22.5 7 14.8 1.1 9.7l7.8-0.7z" fill="none" stroke="#FFFDF9" stroke-width="1.2" stroke-linejoin="round" filter="url(#starShadow)"/>
+  <!-- Main shape -->
+  <path d="M12 1.5l3.1 7.0 7.6 0.7-5.7 5.0 1.8 7.5L12 18.2 5.2 22.7 7 15.2 1.3 10.2l7.6-0.7z" fill="url(#starGrad)" stroke="#D9A82E" stroke-width="0.3" stroke-linejoin="round"/>
+  <!-- Inner highlight -->
+  <path d="M12 5l2.1 4.7 5.1 0.5-3.8 3.3 1.2 5L12 16.2 7.4 18.5l1.2-5-3.8-3.3 5.1-0.5z" fill="#FFF0C4" opacity="0.5"/>
+  <circle cx="10" cy="8" r="1" fill="#FFFDF9" opacity="0.6"/>
+</svg>

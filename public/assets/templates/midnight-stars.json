@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "midnight-stars",
+  "name": "Midnight Stars",
+  "audience": "men",
+  "category": "Film",
+  "family": "sky",
+  "tags": [
+    "men",
+    "film"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#D9E0FF",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#3A52E8",
+        "scale": 1,
+        "opacity": 0.16
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#F5F2EA",
+    "borderWidth": 10,
+    "cornerRadius": 14,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/cloud.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -14,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -7,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1500,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontWeight": 800,
+      "fontSize": 65,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1668,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    },
+    {
+      "id": "sticker-tape",
+      "type": "sticker",
+      "asset": "stickers/washi-tape.svg",
+      "anchor": "tc",
+      "margin": 24,
+      "width": 160,
+      "height": 48,
+      "rotation": -3,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts.",
+  "photoGrade": "cool"
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "forest-plaid",
+  "name": "Forest Plaid",
+  "audience": "men",
+  "category": "Picnic",
+  "family": "fresh",
+  "tags": [
+    "men",
+    "picnic"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#BFE3C8",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "polka-dots",
+        "color": "#F2553D",
+        "scale": 1,
+        "opacity": 0.14
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 20,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/daisy.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1552,
+      "width": 528,
+      "height": 55,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 42,
+      "letterSpacing": 0.22,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1658,
+      "width": 528,
+      "height": 31,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 24,
+      "letterSpacing": 0,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-family",
+      "type": "frill",
+      "asset": "frills/pearl-dots.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts.",
+  "photoGrade": "clean"
+}

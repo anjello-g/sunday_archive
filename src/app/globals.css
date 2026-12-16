@@ -1,0 +1,1745 @@
+@import "../../public/assets/tokens/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fraunces with SOFT 100 for canvas text. Canvas 2D has no font-variation-settings,
+   so strip titles use this alias family. It points at the same files as the
+   Fontsource import in layout.tsx (one download); where the descriptor is not
+   supported the alias still renders Fraunces, with default terminals. */
+@font-face {
+  font-family: "Fraunces Soft";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-variation-settings: "SOFT" 100;
+  src: url("../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-ext-full-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-U+20AB,U+20AD-U+20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fraunces Soft";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-variation-settings: "SOFT" 100;
+  src: url("../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces Soft";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  font-variation-settings: "SOFT" 100;
+  src: url("../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-ext-full-italic.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-U+20AB,U+20AD-U+20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: "Fraunces Soft";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  font-variation-settings: "SOFT" 100;
+  src: url("../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-family: var(--font-ui);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: var(--variation-display);
+    color: var(--c-ink);
+    font-weight: 700;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  ::selection {
+    background: var(--c-sun);
+    color: var(--c-ink);
+  }
+
+  /* Visible focus everywhere: a 2 px booth-blue ring. */
+  :focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  /* On the blue backdrop a blue ring would vanish, so the ring turns paper. */
+  .on-blue :focus-visible,
+  .on-blue:focus-visible {
+    outline-color: var(--c-paper);
+  }
+
+  /* Touch surfaces: never select text or scroll while editing. */
+  .no-touch-scroll {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Honor reduced motion globally. Animations keep their `both` fill, so
+     everything lands on its final frame instead of freezing mid-motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Design kit. Tailwind keeps a rule in @layer components only when the class name
+   appears literally somewhere in src/, so component classes are always written
+   out in full (see the static maps in components/ui), never built from props.
+   scripts/check_css.mjs verifies every kit selector reached the built CSS. */
+@layer components {
+  /* ---- Screen root: full height, safe-area padding, optional paper grain ---- */
+  .screen {
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: var(--c-paper);
+  }
+  /* Fixed-height variant for screens that must not scroll (booth window). */
+  .screen-fixed {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* ---- Texture: paper grain (feTurbulence tile, 4%, multiply) ---- */
+  .paper-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)'/%3E%3C/svg%3E");
+    background-size: 128px 128px;
+    mix-blend-mode: multiply;
+    opacity: 0.04;
+  }
+
+  /* ---- Texture: booth wall. Blue curtain with an 8% halftone dot. ---- */
+  .booth-wall {
+    background-color: var(--c-blue);
+    background-image: radial-gradient(circle, rgba(245, 242, 234, 0.08) 1.3px, transparent 1.9px);
+    background-size: 12px 12px;
+  }
+
+  /* ---- Cloud-shaped paper edge: circles of varied size along the bottom of Home.
+     Positions are percentages of the width, radii stay in px, so the puffs are
+     always round on a phone and on an iPad. A paper band joins them. ---- */
+  .cloud-edge {
+    pointer-events: none;
+    height: 112px;
+    background:
+      radial-gradient(circle 62px at 0% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 84px at 9% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 58px at 21% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 88px at 32% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 64px at 46% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 92px at 58% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 60px at 72% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 86px at 84% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 62px at 96% 100%, var(--c-paper) 98%, transparent 100%),
+      radial-gradient(circle 70px at 104% 100%, var(--c-paper) 98%, transparent 100%),
+      linear-gradient(var(--c-paper), var(--c-paper)) bottom / 100% 40px no-repeat;
+  }
+
+  /* ---- Home wall: a taped strip with its own spot on the booth wall. Each
+     strip carries its spot at three sizes (phone, tablet portrait, iPad
+     landscape) and a short landscape window, as custom properties set inline:
+     --x/--y place it, --w is its width, --rot its tilt, --d whether it hangs
+     at that size. ---- */
+  .wall-strip {
+    position: absolute;
+    left: var(--x, 0%);
+    top: var(--y, 0%);
+    width: var(--w, 10%);
+    display: var(--d, block);
+    --tilt: var(--rot, 0deg);
+    animation: sa-drift var(--drift-loop, 9s) ease-in-out infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+  @media (min-width: 768px) {
+    .wall-strip {
+      left: var(--xm, var(--x, 0%));
+      top: var(--ym, var(--y, 0%));
+      width: var(--wm, var(--w, 10%));
+      display: var(--dm, var(--d, block));
+      --tilt: var(--rotm, var(--rot, 0deg));
+    }
+  }
+  @media (min-width: 1100px) {
+    .wall-strip {
+      left: var(--xh, var(--xm, var(--x, 0%)));
+      top: var(--yh, var(--ym, var(--y, 0%)));
+      width: var(--wh, var(--wm, var(--w, 10%)));
+      display: var(--dh, var(--dm, var(--d, block)));
+      --tilt: var(--roth, var(--rotm, var(--rot, 0deg)));
+    }
+  }
+  /* A landscape phone window: only the strips with a short spot hang. */
+  @media (min-width: 568px) and (max-height: 500px) {
+    .wall-strip[data-short="show"] {
+      display: block;
+      left: var(--xs, 0%);
+      top: var(--ys, 0%);
+      width: var(--ws, 10%);
+      --tilt: var(--rots, 0deg);
+    }
+    .wall-strip[data-short="hide"] {
+      display: none;
+    }
+  }
+
+  /* ---- Home: where the start pill sits. Under the wordmark on a phone,
+     further down on taller screens, out to the middle on the iPad in
+     landscape (the wireframe). The height conditions keep the pill on the
+     screen of a landscape phone. ---- */
+  .start-offset {
+    margin-top: 16px;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .start-offset {
+      padding-inline: 36px;
+    }
+  }
+  @media (min-width: 768px) and (min-height: 500px) {
+    .start-offset {
+      margin-top: 96px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .start-offset {
+      padding-inline: 48px;
+      margin-left: 28%;
+    }
+  }
+  @media (min-width: 1100px) and (min-height: 500px) {
+    .start-offset {
+      margin-top: 80px;
+    }
+  }
+
+  /* ---- Tappable target guarantee ---- */
+  .tap-target {
+    min-width: var(--tap);
+    min-height: var(--tap);
+  }
+
+  /* ---- Buttons: sticker look. 2 px ink border + 3 px 3 px 0 ink shadow. ---- */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--c-ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow-sticker);
+    -webkit-user-select: none;
+    user-select: none;
+    text-decoration: none;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease,
+      color 120ms ease, opacity 120ms ease;
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 4px;
+  }
+  /* Press: translate 2 px, shadow shrinks to 1 px. */
+  .btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-sticker-pressed);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Primary: 56 px pill, sun yellow, ink text. One per screen. */
+  .btn-primary {
+    min-height: 56px;
+    padding: 0 32px;
+    background: var(--c-sun);
+    color: var(--c-ink);
+  }
+  /* Secondary: 48 px pill, paper fill, shadow in blue. */
+  .btn-secondary {
+    min-height: 48px;
+    padding: 0 24px;
+    background: var(--c-paper);
+    color: var(--c-ink);
+    box-shadow: 3px 3px 0 var(--c-blue);
+  }
+  .btn-secondary:active:not(:disabled) {
+    box-shadow: 1px 1px 0 var(--c-blue);
+  }
+  /* Dark pill for the ink surfaces (Studio dock, Export print counter). */
+  .btn-ink {
+    min-height: 48px;
+    padding: 0 24px;
+    background: var(--c-ink);
+    color: var(--c-paper);
+    box-shadow: 3px 3px 0 var(--c-blue);
+  }
+  .btn-ink:active:not(:disabled) {
+    box-shadow: 1px 1px 0 var(--c-blue);
+  }
+  .btn-ghost {
+    min-height: var(--tap);
+    padding: 0 16px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--c-ink-soft);
+    font-weight: 600;
+    box-shadow: none;
+  }
+  .btn-ghost:hover {
+    color: var(--c-ink);
+    background: rgba(27, 26, 23, 0.06);
+  }
+  .btn-ghost:active:not(:disabled) {
+    transform: none;
+  }
+
+  /* ---- Icon buttons: 44 px round. ---- */
+  .icon-btn {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    border-radius: var(--radius-pill);
+    border: 2px solid transparent;
+    background: transparent;
+    color: var(--c-ink);
+    cursor: pointer;
+    transition: background-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+  }
+  .icon-btn:hover {
+    background: rgba(27, 26, 23, 0.08);
+  }
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+  /* Paper sticker variant: reads on the blue curtain. */
+  .icon-btn-paper {
+    background: var(--c-paper);
+    border-color: var(--c-ink);
+    box-shadow: var(--shadow-sticker);
+  }
+  .icon-btn-paper:hover {
+    background: var(--c-white);
+  }
+  .icon-btn-paper:active {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-sticker-pressed);
+  }
+  /* Ink variant: the Studio dock. */
+  .icon-btn-ink {
+    background: transparent;
+    border-color: transparent;
+    color: var(--c-paper);
+  }
+  .icon-btn-ink:hover {
+    background: rgba(245, 242, 234, 0.14);
+  }
+  /* Selected tool = sun dot. */
+  .icon-btn[data-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--c-sun);
+    transform: translateX(-50%);
+  }
+
+  /* ---- Chips: die-cut, 36 px, 2 px ink border, selected = blue + paper text ---- */
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--c-ink);
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: var(--shadow-sticker);
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease,
+      color 120ms ease;
+  }
+  /* 36 px tall chip, 44 px target: an invisible halo reaches 48 px from the
+     border box (the halo is positioned from the padding box, inside the border). */
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 4px;
+  }
+  .chip:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-sticker-pressed);
+  }
+  .chip[data-active="true"],
+  .chip[aria-pressed="true"] {
+    background: var(--c-blue);
+    color: var(--c-paper);
+  }
+  .chip:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* ---- Cards: paper with grain, radius 20, 1 px ink at 12% ---- */
+  .card {
+    position: relative;
+    isolation: isolate;
+    background: var(--c-paper);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-paper);
+  }
+  /* Optional tape piece, top centre, blush or sun, rotated -3 to 3 degrees. */
+  .tape {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    z-index: 2;
+    width: 72px;
+    height: 22px;
+    border-radius: 1px;
+    background: var(--c-blush);
+    opacity: 0.88;
+    box-shadow: 0 1px 2px rgba(27, 26, 23, 0.14);
+    pointer-events: none;
+    transform: translateX(-50%) rotate(var(--tape-rotation, -2deg));
+  }
+  .tape[data-colour="sun"] {
+    background: var(--c-sun);
+  }
+  .tape[data-colour="mist"] {
+    background: var(--c-mist);
+  }
+
+  /* ---- Option tiles: small choice cards (layouts, shapes) ---- */
+  .option-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 56px;
+    padding: 8px;
+    border-radius: var(--radius-input);
+    border: 2px solid var(--c-ink);
+    background: var(--c-paper);
+    color: var(--c-ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: var(--leading-label);
+    box-shadow: var(--shadow-sticker);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease,
+      color 120ms ease;
+  }
+  .option-tile:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 4px;
+  }
+  .option-tile:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: var(--shadow-sticker-pressed);
+  }
+  .option-tile[data-selected="true"] {
+    background: var(--c-blue);
+    color: var(--c-paper);
+  }
+  .option-tile:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* ---- Projects wall: a taped strip. It hangs tilted up to 3 degrees
+     (--wall-rotation, set inline) and straightens when pointed at. ---- */
+  .wall-item {
+    display: block;
+    width: 100%;
+    transform: rotate(var(--wall-rotation, 0deg));
+    transition: transform 160ms ease;
+    cursor: pointer;
+  }
+  .wall-item:hover {
+    transform: rotate(0deg) scale(1.02);
+  }
+  .wall-item:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 6px;
+    border-radius: var(--radius-card);
+  }
+  /* A card that opens on a tap and shows a sheet on a long press: no text
+     selection, no callout menu while the finger is held down. */
+  .press-and-hold {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* ---- Top bar: back / title / one action ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px var(--grid-margin);
+  }
+
+  /* ---- Sheets: radius 28 ---- */
+  .bottom-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: var(--c-paper);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    box-shadow: 0 -8px 32px rgba(27, 26, 23, 0.24);
+    padding: 12px 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
+    animation: sa-sheet-up 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .bottom-sheet::before {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin: 0 auto 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(27, 26, 23, 0.18);
+  }
+
+  /* ---- Text fields: radius 12, 2 px ink border, 48 px tall ---- */
+  .field {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: var(--radius-input);
+    border: 2px solid var(--c-ink);
+    background: var(--c-white);
+    color: var(--c-ink);
+    font-family: var(--font-ui);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+  .field::placeholder {
+    color: var(--c-ink-soft);
+  }
+
+  /* ---- Switch: 52 x 32 pill, blue when on ---- */
+  .switch {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--c-ink);
+    background: var(--c-paper-deep);
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 120ms ease;
+  }
+  /* 32 px tall control, 44 px target: an invisible halo makes the hit box 48 x 60. */
+  .switch::before {
+    content: "";
+    position: absolute;
+    inset: -10px -6px;
+    border-radius: inherit;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--radius-pill);
+    background: var(--c-paper);
+    border: 2px solid var(--c-ink);
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .switch[data-on="true"] {
+    background: var(--c-blue);
+  }
+  .switch[data-on="true"]::after {
+    transform: translateX(20px);
+  }
+  .switch:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ---- Select: backdrop swatch. A 44 px button with a painted dot; the
+     picked dot gets a blue ring with a paper gap, which reads on any colour. ---- */
+  .swatch-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .swatch-btn:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 1px;
+    border-radius: var(--radius-pill);
+  }
+  .swatch-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--c-ink);
+    background: var(--swatch, var(--c-blue));
+    transition: transform 120ms ease, box-shadow 120ms ease;
+  }
+  .swatch-btn:hover .swatch-dot {
+    transform: scale(1.1);
+  }
+  .swatch-btn:active .swatch-dot {
+    transform: scale(0.9);
+  }
+  .swatch-btn[aria-pressed="true"] .swatch-dot {
+    box-shadow: 0 0 0 3px var(--c-paper), 0 0 0 5px var(--c-blue);
+  }
+
+  /* ---- Select: one style roll. Its height is set per screen size and its
+     width follows from the canvas ratio of the strip drawn in it. Rolls are
+     comfortably big to read: the style wall is the heart of the page, so the
+     heights give ~60 px+ wide strips (132 → 44 px was too cramped to tell
+     styles apart). A small invisible halo rounds the target up for wider
+     strips. ---- */
+  .roll {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .roll::before {
+    content: "";
+    position: absolute;
+    inset: -2px -4px;
+    border-radius: 8px;
+  }
+  .roll:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .roll-paper {
+    height: var(--roll-height, 176px);
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(27, 26, 23, 0.22);
+  }
+  @media (min-width: 768px) {
+    .roll-paper {
+      --roll-height: 200px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .roll-paper {
+      --roll-height: 192px;
+    }
+  }
+  .roll[aria-pressed="true"] .roll-paper {
+    outline: 3px solid var(--c-blue);
+    outline-offset: 2px;
+  }
+  .new-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    z-index: 2;
+    padding: 2px 5px;
+    border: 2px solid var(--c-ink);
+    border-radius: 4px;
+    background: var(--c-sun);
+    color: var(--c-ink);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 1px 1px 0 var(--c-ink);
+    pointer-events: none;
+  }
+  .roll-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    z-index: 3;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border: 2px solid var(--c-ink);
+    border-radius: 6px;
+    background: var(--c-blue);
+    color: var(--c-paper);
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(27, 26, 23, 0.28);
+    pointer-events: none;
+  }
+
+  /* ---- Select: the live preview stage. It is a size container, so the strip
+     fits by its own canvas ratio (--r = canvas width / canvas height): wide
+     strips stop at the height, narrow ones at the width. The slot is the
+     opening the strip prints out of. ---- */
+  .print-stage {
+    position: relative;
+    container-type: size;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    --pad: 14px;
+  }
+  .print-strip {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: var(--r, 0.3333);
+  }
+  .print-slot {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    z-index: 3;
+    height: 14px;
+    width: min(100cqw, calc(var(--fit-w, 200px) + 24px));
+    transform: translateX(-50%);
+    border-radius: 0 0 10px 10px;
+    background: var(--c-ink);
+    pointer-events: none;
+  }
+  @supports (width: 1cqw) {
+    .print-stage {
+      --fit-w: min(calc(100cqw - var(--pad) * 2), calc((100cqh - var(--pad) * 2) * var(--r, 0.3333)));
+      --fit-h: min(calc(100cqh - var(--pad) * 2), calc((100cqw - var(--pad) * 2) / var(--r, 0.3333)));
+    }
+    .print-strip {
+      width: var(--fit-w);
+      height: var(--fit-h);
+      aspect-ratio: auto;
+    }
+  }
+  /* While the next strip renders the old one waits in the slot. */
+  .print-stale {
+    transform: translateY(-104%);
+  }
+
+  /* ---- Select: the rolls panel. On the iPad in landscape it fills the height
+     between its heading and the bottom bar (--panel-h, measured by the page)
+     and scrolls inside; smaller and portrait screens scroll the page. ---- */
+  @media (min-width: 1100px) and (min-height: 500px) {
+    .roll-panel {
+      height: var(--panel-h, auto);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(27, 26, 23, 0.3) transparent;
+    }
+  }
+
+  /* ---- Studio: the floating dock. An ink pill at the bottom with the six
+     tools; the selected tool carries the sun dot. ---- */
+  .dock {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--c-ink);
+    box-shadow: var(--shadow-paper);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dock::-webkit-scrollbar {
+    display: none;
+  }
+  .dock-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 64px;
+    min-height: 56px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--c-paper);
+    font-family: var(--font-ui);
+    font-size: var(--text-label);
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: background-color 120ms ease, transform 120ms ease;
+  }
+  .dock-btn:active {
+    transform: scale(0.96);
+  }
+  .dock-btn:focus-visible {
+    outline: 2px solid var(--c-paper);
+    outline-offset: 2px;
+  }
+  /* Selected tool carries the sun dot. */
+  .dock-btn::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+  }
+  .dock-btn[aria-pressed="true"] {
+    background: rgba(245, 242, 234, 0.14);
+  }
+  .dock-btn[aria-pressed="true"]::after {
+    background: var(--c-sun);
+  }
+
+  /* ---- Studio: the tool sheet. 320 px, slides in from the right for the
+     active tool; closed it waits off-screen. ---- */
+  .tool-sheet {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(320px, 88vw);
+    background: var(--c-paper);
+    border-left: 1px solid var(--c-line);
+    box-shadow: -12px 0 32px rgba(27, 26, 23, 0.14);
+    transform: translateX(105%);
+    transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-sheet[data-open="true"] {
+    transform: translateX(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tool-sheet {
+      transition: none;
+    }
+  }
+
+  /* ---- Export: the print counter ticket. A paper card with a dashed tear
+     line, a counter number and the strip that just printed. ---- */
+  .ticket {
+    position: relative;
+    border: 2px solid var(--c-ink);
+    border-radius: var(--radius-card);
+    background: var(--c-paper);
+    box-shadow: var(--shadow-paper);
+  }
+  .ticket-tear {
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    bottom: 10px;
+    border-left: 2px dashed var(--c-ink);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .ticket-sticker {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 4px rgba(27, 26, 23, 0.25));
+  }
+
+  /* ---- Bento grid from the brief (12 / 8 / 4 columns) ---- */
+  .sa-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: var(--gutter);
+    padding-inline: var(--grid-margin);
+  }
+  .span-2 { grid-column: span 2; }
+  .span-3 { grid-column: span 3; }
+  .span-4 { grid-column: span 4; }
+  .span-5 { grid-column: span 5; }
+  .span-6 { grid-column: span 6; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: 1 / -1; }
+  @media (max-width: 767px) {
+    .span-3, .span-4, .span-5 { grid-column: span 2; }
+    .span-6, .span-8 { grid-column: 1 / -1; }
+  }
+}
+
+@layer utilities {
+  /* ---- Type scale ---- */
+  .t-display-xl {
+    font-family: var(--font-display);
+    font-variation-settings: var(--variation-display);
+    font-weight: 800;
+    font-size: clamp(88px, 17vw, 240px);
+    line-height: 0.84;
+    letter-spacing: -0.03em;
+  }
+  .t-display-l {
+    font-family: var(--font-display);
+    font-variation-settings: var(--variation-display);
+    font-weight: 800;
+    font-size: clamp(48px, 8vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .t-h2 {
+    font-family: var(--font-display);
+    font-variation-settings: var(--variation-display);
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .t-body {
+    font-family: var(--font-ui);
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+  .t-label {
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: var(--text-label);
+    line-height: var(--leading-label);
+    letter-spacing: 0.01em;
+  }
+  /* Caps only for mono labels. */
+  .t-stamp {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-stamp);
+    line-height: 1.2;
+    letter-spacing: var(--tracking-stamp);
+    text-transform: uppercase;
+  }
+  /* The Export ticket's date box: as wide as the longest stamp ("14 Sept 2026"),
+     so the ticket keeps its width until the browser has today's date. */
+  .t-stamp-date {
+    min-width: calc(12ch + 12 * var(--tracking-stamp));
+    text-align: right;
+  }
+  .t-hand {
+    font-family: var(--font-hand);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  /* ---- Motion (each one has a purpose in the brief) ---- */
+  .anim-print-out {
+    animation: sa-print-out 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .anim-count {
+    animation: sa-count-pop 900ms cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  }
+  .anim-slap {
+    animation: sa-slap 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+    animation-delay: var(--slap-delay, 0ms);
+  }
+  /* Wall strips drift 6 px on a 9 s loop. --tilt holds the strip's own rotation
+     and is set by whoever places the strip (.wall-strip); no tilt, no spin. */
+  .anim-drift {
+    animation: sa-drift var(--drift-loop, 9s) ease-in-out infinite;
+    animation-delay: var(--drift-delay, 0s);
+  }
+  .anim-flash {
+    animation: sa-flash 120ms ease-out both;
+  }
+  .anim-fade-in {
+    animation: sa-fade-in 220ms ease-out both;
+  }
+  /* Rise: sheets and cards slide up 24px, staggered via --rise-delay. */
+  .anim-rise {
+    animation: sa-sheet-up 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--rise-delay, 0ms);
+  }
+  /* Pop: a counter or stamp lands with a small overshoot. */
+  .anim-pop {
+    animation: sa-pop 380ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
+  }
+  /* Pulse ring: a tomato halo while an auto set is running. */
+  .anim-pulse-ring {
+    animation: sa-pulse-ring 1.5s ease-out infinite;
+  }
+  /* Invite: the next empty slot breathes until it fills. */
+  .anim-slot-invite {
+    animation: sa-invite 1.8s ease-in-out infinite;
+  }
+
+  /* Countdown orb: the booth's aesthetic countdown (see CountdownOrb.tsx). A
+     dotted track and a ring that fills through the second; the dial is keyed
+     per second, so the fill and the numeral pop restart on every tick. */
+  .countdown-orb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .countdown-orb-dial {
+    --orb-size: clamp(150px, 30vh, 220px);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--orb-size);
+    height: var(--orb-size);
+    animation: sa-orb-in 380ms cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  }
+  .countdown-orb-dial svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .countdown-orb-num {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: calc(var(--orb-size) * 0.42);
+    line-height: 1;
+    animation: sa-count-pop 900ms cubic-bezier(0.2, 1.3, 0.3, 1) both;
+  }
+  /* Over the camera video an ink plate keeps the paper strokes readable on any
+     frame; on the backdrop surface the orb follows the text colour. */
+  .countdown-orb[data-tone="video"] .countdown-orb-dial::before {
+    content: "";
+    position: absolute;
+    inset: 4%;
+    border-radius: 999px;
+    background: rgba(27, 26, 23, 0.32);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .countdown-orb[data-tone="video"] {
+    color: var(--c-paper);
+    filter: drop-shadow(0 4px 14px rgba(27, 26, 23, 0.45));
+  }
+  .countdown-orb[data-tone="surface"] {
+    color: inherit;
+  }
+  .countdown-orb-track {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.5 7;
+    opacity: 0.55;
+  }
+  .countdown-orb[data-tone="surface"] .countdown-orb-track {
+    opacity: 0.4;
+  }
+  .countdown-orb-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: var(--sa-orb-c);
+    stroke-dashoffset: var(--sa-orb-c);
+    transform: rotate(-90deg);
+    transform-origin: 60px 60px;
+    animation: sa-orb-fill 1s linear both;
+  }
+  /* Progress dots: one per second of the whole wait, filled as they pass. */
+  .countdown-orb-dots {
+    display: flex;
+    gap: 7px;
+  }
+  .countdown-orb-dots > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.25;
+    transition: opacity 200ms ease-out;
+  }
+  .countdown-orb-dots > span.sa-dot-done {
+    opacity: 0.9;
+  }
+  /* The cue slaps on like a sticker, a touch askew. */
+  .countdown-orb-cue {
+    border-radius: 999px;
+    border: 2px solid var(--c-ink);
+    background: var(--c-paper);
+    color: var(--c-ink);
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-stamp);
+    letter-spacing: var(--tracking-stamp);
+    text-transform: uppercase;
+    box-shadow: var(--shadow-sticker);
+  }
+  /* Inline pause clock: a tiny ring; the words live in the text next to it. */
+  .countdown-orb[data-size="small"] .countdown-orb-dial {
+    --orb-size: 22px;
+    animation: none;
+  }
+  .countdown-orb[data-size="small"] .countdown-orb-ring {
+    stroke-width: 11;
+  }
+  .countdown-orb[data-size="small"] .countdown-orb-track {
+    stroke-width: 5;
+    stroke-dasharray: 1 10;
+  }
+
+  .safe-pt {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 0.6rem);
+  }
+  .safe-pb {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.6rem);
+  }
+  .h-screen-d {
+    height: 100dvh;
+  }
+  .min-h-screen-d {
+    min-height: 100dvh;
+  }
+  .scroll-snap-x {
+    scroll-snap-type: x mandatory;
+  }
+  .scroll-snap-start {
+    scroll-snap-align: start;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Print-out: slides down from the slot. */
+@keyframes sa-print-out {
+  from {
+    transform: translateY(-104%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+/* Countdown numeral: scale 1.25 to 1, spring. */
+@keyframes sa-count-pop {
+  from {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* Orb dial: fades up with a small overshoot on each tick. */
+@keyframes sa-orb-in {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* Orb ring: fills from empty to full over the second (0.01 ms under reduced
+   motion, where it simply sits full). */
+@keyframes sa-orb-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Sticker slap: scale 1.3 to 1, rotate 6 degrees to final. */
+@keyframes sa-slap {
+  from {
+    transform: rotate(calc(var(--slap-rotation, 0deg) + 6deg)) scale(1.3);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(var(--slap-rotation, 0deg)) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes sa-drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(6px) rotate(var(--tilt, 0deg));
+  }
+}
+@keyframes sa-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sa-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sa-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes sa-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes sa-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242, 85, 61, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(242, 85, 61, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(242, 85, 61, 0);
+  }
+}
+@keyframes sa-invite {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+/* ===== Sunday Archive · capture v2 additions =====
+   Append to the END of src/app/globals.css (after the keyframes).
+   Everything here uses existing tokens; fallbacks are the brief's hex values. */
+
+/* Shutter + timer ring: the ring drains around the button over the whole wait. */
+.shutter-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  flex: none;
+}
+.shutter-wrap > button {
+  position: relative;
+  z-index: 1;
+}
+.shutter-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.shutter-ring-track {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-dasharray: 0.5 6;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+.shutter-ring-fill {
+  fill: none;
+  stroke: var(--c-sun, #ffd23f);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+  animation: sa-ring-drain var(--sa-ring-ms, 3000ms) linear both;
+}
+@keyframes sa-ring-drain {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: var(--sa-ring-c, 289); }
+}
+
+/* Last second runs hot: the orb ring turns tomato and the numeral nudges. */
+.countdown-orb[data-urgent="true"] .countdown-orb-ring {
+  stroke: var(--c-tomato, #f2553d);
+}
+.countdown-orb[data-urgent="true"] .countdown-orb-num {
+  color: var(--c-paper);
+  text-shadow: 0 0 18px rgba(242, 85, 61, 0.55);
+}
+
+/* Timer pill: sits beside the shutter, same sticker feel as the other chips. */
+.timer-pill {
+  gap: 6px;
+  min-width: 76px;
+  justify-content: center;
+}
+
+/* ===== Sunday Archive · upgrade plan additions (Phase 1–2) ===== */
+
+/* Capture: subtle curtain pinstripes behind the camera window. */
+.booth-pinstripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(245, 242, 234, 0.05) 0 1px,
+    transparent 1px 22px
+  );
+}
+
+/* Capture: warm-white flash with a soft vignette (mini-interaction 9). */
+.booth-flash {
+  background: radial-gradient(
+    circle at 50% 45%,
+    #fffdf6 0%,
+    #fff8e7 42%,
+    rgba(255, 248, 231, 0.55) 100%
+  );
+}
+
+/* Capture: viewfinder corners, always on. */
+.framing-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-color: rgba(245, 242, 234, 0.92);
+  pointer-events: none;
+}
+
+/* Capture: the optional face-oval guide. */
+.face-oval {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  height: 68%;
+  transform: translate(-50%, -52%);
+  border: 2px dashed rgba(245, 242, 234, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Capture: fit the camera window and the paper strip inside the stage in BOTH
+   dimensions, so a tall shape (3:4, 1:1) never grows past the header or the
+   bottom controls on a short window. The stage and the camera column are size
+   containers (same pattern as .print-stage): the window is the biggest box of
+   the shape's exact ratio that fits the column, capped at 660 px; the strip's
+   width is capped by the stage height through its own geometry
+   (--strip-cols × --strip-ratio / --strip-rows, 8 px gaps, 16 px padding).
+   Browsers without container queries keep the plain width-driven layout. */
+.booth-stage,
+.cam-stage {
+  container-type: size;
+}
+.cam-window {
+  width: 100%;
+  max-width: 660px;
+}
+@supports (width: 1cqw) {
+  .cam-window {
+    width: min(100cqw, calc(100cqh * var(--cam-ratio, 1.3333)), 660px);
+    max-width: none;
+  }
+  .booth-strip {
+    max-width: calc(
+      var(--strip-fit-k, 0.3) * (100cqh - (var(--strip-rows, 4) - 1) * 8px - 16px) +
+        16px + (var(--strip-cols, 1) - 1) * 8px
+    );
+  }
+}
+
+/* Settings: the selected chip is sun yellow (mockup 06), not blue. */
+.chip-sun[aria-pressed="true"] {
+  background: var(--c-sun);
+  color: var(--c-ink);
+}
+
+/* Capture: first-run coach mark, a little sticker in the hint line. */
+.coach-mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--text-stamp);
+  letter-spacing: var(--tracking-stamp);
+  text-transform: uppercase;
+  box-shadow: var(--shadow-sticker);
+}
+
+/* Pick v2: the ↻ on a filled slot. */
+.slot-retake {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-pill);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  box-shadow: 0 1px 3px rgba(27, 26, 23, 0.28);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.slot-retake:active {
+  transform: scale(0.9);
+}
+.slot-retake:focus-visible {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 2px;
+}
+
+/* A shot landing in a slot bounces once (mini-interaction 6). */
+.anim-slot-spring {
+  animation: sa-slot-spring 420ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+/* A favourite star pops and wiggles (mini-interaction 10). */
+.anim-star-pop {
+  animation: sa-star-pop 320ms cubic-bezier(0.2, 1.4, 0.3, 1) both;
+}
+/* Home: the Start pill breathes 2% over 3 s. */
+.anim-breathe {
+  animation: sa-breathe 3s ease-in-out infinite;
+}
+/* Export: a few paper confetti bits on the success moment. */
+.confetti-bit {
+  position: absolute;
+  width: 8px;
+  height: 12px;
+  opacity: 0;
+  animation: sa-confetti 1.6s ease-out both;
+  animation-delay: var(--confetti-delay, 0ms);
+}
+/* Home: the wall moves a few px with the pointer / device tilt.
+   It must fill the wall itself: will-change (and the transform) make this
+   div the containing block for the absolutely-placed .wall-strip spots, so
+   without inset-0 their % tops resolve against a 0-height box and every
+   strip piles up under the wordmark. */
+.wall-parallax {
+  position: absolute;
+  inset: 0;
+  transition: transform 220ms ease-out;
+  will-change: transform;
+}
+
+@keyframes sa-slot-spring {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+  70% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+@keyframes sa-star-pop {
+  0% { transform: scale(0.6) rotate(-18deg); opacity: 0.3; }
+  60% { transform: scale(1.35) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes sa-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+@keyframes sa-confetti {
+  0% { opacity: 1; transform: translate3d(0, -10px, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate3d(var(--confetti-x, 0px), 120px, 0) rotate(var(--confetti-r, 180deg)); }
+}
+
+/* Home: the "Continue your last strip" card, taped to the curtain. */
+.continue-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 268px;
+  padding: 12px 16px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--radius-card);
+  background: var(--c-paper);
+  color: var(--c-ink);
+  text-align: left;
+  box-shadow: var(--shadow-sticker);
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.continue-card:hover {
+  transform: translateY(-2px);
+}
+.continue-card:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-sticker-pressed);
+}
+.continue-card:focus-visible {
+  outline: 2px solid var(--c-paper);
+  outline-offset: 3px;
+}
+
+/* Settings: the timer preview orb is a little smaller than the booth's. */
+.countdown-orb-preview .countdown-orb-dial {
+  --orb-size: 150px;
+}
+
+/* Event / kiosk mode: a bigger orb and shutter so the booth reads from a
+   metre away. The small pause orb keeps its own size (higher specificity). */
+[data-kiosk="true"] .countdown-orb-dial {
+  --orb-size: clamp(220px, 44vh, 320px);
+}
+[data-kiosk="true"] .shutter-wrap {
+  transform: scale(1.12);
+}
+
+/* The staff card on Home in event mode. */
+.staff-card {
+  pointer-events: auto;
+}
+/* ===== Sunday Archive · Export print machine =====
+   Append to the END of src/app/globals.css.
+   One attribute drives everything: .printer[data-state="warming|printing|done"].
+   Timeline (ms): warm 0-400 · feed 400-2600 (10 steps) · settle 2600-2900 ·
+   release 2900-3250 · stickers 2950 / 3190 / 3430. LED goes green at 2600. */
+
+.printer { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+
+/* ---- The machine ---- */
+.printer-body {
+  position: relative; z-index: 3;
+  width: calc(100% + 56px); margin-inline: -28px;
+  padding: 14px 18px 24px;
+  border: 2px solid var(--c-ink); border-radius: 22px;
+  background: var(--c-blue); color: var(--c-paper);
+  box-shadow: var(--shadow-paper);
+}
+.printer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.printer-display {
+  font-family: var(--font-mono); font-weight: 500; font-size: 15px; letter-spacing: 0.08em;
+  padding: 3px 10px; border-radius: 8px; background: var(--c-ink); color: var(--c-sun);
+}
+.printer-led { width: 12px; height: 12px; border-radius: 99px; border: 2px solid var(--c-ink); background: var(--c-sun); }
+.printer-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.printer-vents { display: flex; gap: 6px; }
+.printer-vents i { width: 6px; height: 6px; border-radius: 99px; background: currentColor; opacity: 0.35; }
+.printer-btn {
+  height: 30px; padding: 0 12px;
+  border-radius: 99px; border: 2px solid var(--c-ink); background: var(--c-sun); color: var(--c-ink);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  box-shadow: 0 2px 0 var(--c-ink);
+}
+.printer-btn:active { transform: translateY(2px); box-shadow: none; }
+/* The slot straddles the bottom edge of the body; the ticket slides out from under its lip. */
+.printer-slot {
+  position: absolute; z-index: 4; left: 5%; right: 5%; bottom: -10px; height: 20px;
+  border-radius: 10px; background: var(--c-ink); box-shadow: inset 0 3px 0 rgba(255,255,255,0.12);
+}
+.printer-slot::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 3px; border-radius: 3px;
+  background: var(--c-sun); opacity: 0;
+}
+
+/* ---- The paper path: clips the TOP edge only, so shadows and stickers can overhang ---- */
+.printer-feed { position: relative; z-index: 1; clip-path: inset(0 -48px -48px -48px); margin-top: -2px; }
+.printer-ticket { transform: translateY(-101%); will-change: transform; }
+.ticket-pose { transform-origin: 50% 0; }
+
+/* Perforated top edge: where the ticket tears off the roll. */
+.ticket-perf {
+  height: 8px; margin: -2px 6px 0;
+  background: radial-gradient(circle at 5px 0, var(--c-paper) 0 3px, transparent 3.5px) 0 0 / 12px 8px repeat-x;
+  filter: drop-shadow(0 1px 0 rgba(27,26,23,0.35));
+}
+
+.printer-sticker { opacity: 0; }
+
+/* ---- States ---- */
+.printer[data-state="printing"] .printer-ticket { animation: sa-feed 2200ms linear 400ms both; }
+.printer[data-state="printing"] .printer-body   { animation: sa-shake 120ms linear 400ms 18; }
+.printer[data-state="printing"] .printer-slot::after { animation: sa-slot-glow 2200ms ease-in-out 400ms both; }
+.printer[data-state="printing"] .printer-led    { animation: sa-led 2900ms linear both; }
+.printer[data-state="printing"] .print-canvas   { animation: sa-develop 1800ms ease-out 900ms both; }
+.printer[data-state="printing"] .ticket-pose {
+  animation: sa-settle 300ms ease-out 2600ms both, sa-release 350ms cubic-bezier(0.3, 1.4, 0.4, 1) 2900ms both;
+}
+.printer[data-state="printing"] .printer-sticker {
+  animation: sa-slap 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--slap-delay, 3000ms) both;
+}
+.printer[data-state="warming"] .print-canvas { filter: brightness(1.9) contrast(0.45) grayscale(1); }
+.printer[data-state="warming"] .printer-led  { animation: sa-led-wait 700ms ease-in-out infinite; }
+
+/* done = the final frame of printing, held (no jump when the state flips) */
+.printer[data-state="done"] .printer-ticket { transform: none; }
+.printer[data-state="done"] .ticket-pose { transform: translateY(10px) rotate(-1.2deg); filter: drop-shadow(0 10px 14px rgba(27,26,23,0.25)); }
+.printer[data-state="done"] .printer-led { background: var(--c-mint); }
+.printer[data-state="done"] .printer-sticker { opacity: 1; }
+
+@keyframes sa-feed {
+  0.0% { transform: translate(0.8px, -100.0%) rotate(0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  6.5% { transform: translate(-0.8px, -90.0%) rotate(-0.14deg); animation-timing-function: linear; }
+  10.0% { transform: translate(-0.8px, -90.0%) rotate(-0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  16.5% { transform: translate(0.8px, -80.0%) rotate(0.14deg); animation-timing-function: linear; }
+  20.0% { transform: translate(0.8px, -80.0%) rotate(0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  26.5% { transform: translate(-0.8px, -70.0%) rotate(-0.14deg); animation-timing-function: linear; }
+  30.0% { transform: translate(-0.8px, -70.0%) rotate(-0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  36.5% { transform: translate(0.8px, -60.0%) rotate(0.14deg); animation-timing-function: linear; }
+  40.0% { transform: translate(0.8px, -60.0%) rotate(0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  46.5% { transform: translate(-0.8px, -50.0%) rotate(-0.14deg); animation-timing-function: linear; }
+  50.0% { transform: translate(-0.8px, -50.0%) rotate(-0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  56.5% { transform: translate(0.8px, -40.0%) rotate(0.14deg); animation-timing-function: linear; }
+  60.0% { transform: translate(0.8px, -40.0%) rotate(0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  66.5% { transform: translate(-0.8px, -30.0%) rotate(-0.14deg); animation-timing-function: linear; }
+  70.0% { transform: translate(-0.8px, -30.0%) rotate(-0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  76.5% { transform: translate(0.8px, -20.0%) rotate(0.14deg); animation-timing-function: linear; }
+  80.0% { transform: translate(0.8px, -20.0%) rotate(0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  86.5% { transform: translate(-0.8px, -10.0%) rotate(-0.14deg); animation-timing-function: linear; }
+  90.0% { transform: translate(-0.8px, -10.0%) rotate(-0.14deg); animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  96.5% { transform: translate(0.8px, 0.0%) rotate(0.14deg); animation-timing-function: linear; }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes sa-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(1px); } 75% { transform: translateX(-1px); } }
+@keyframes sa-slot-glow { 0%,100% { opacity: 0; } 10%,90% { opacity: 1; } }
+@keyframes sa-led { 0%,13.8% { background: var(--c-sun); } 89.6% { background: var(--c-sun); } 90%,100% { background: var(--c-mint); } }
+@keyframes sa-led-wait { 50% { opacity: 0.25; } }
+@keyframes sa-develop { from { filter: brightness(1.9) contrast(0.45) grayscale(1); opacity: 0.85; } to { filter: none; opacity: 1; } }
+@keyframes sa-settle { 0% { transform: translateY(0); } 45% { transform: translateY(8px); } 100% { transform: translateY(0); } }
+@keyframes sa-release {
+  from { transform: translateY(0) rotate(0); filter: drop-shadow(0 0 0 rgba(27,26,23,0)); }
+  to   { transform: translateY(10px) rotate(-1.2deg); filter: drop-shadow(0 10px 14px rgba(27,26,23,0.25)); }
+}
+
+/* Narrow phones: the machine body stops overhanging the ticket (no sideways scroll). */
+@media (max-width: 480px) {
+  .printer-body { width: 100%; margin-inline: 0; }
+}
+
+/* Reduced motion: the page jumps to data-state="done" in JS; this stops any stray delays. */
+@media (prefers-reduced-motion: reduce) {
+  .printer *, .printer { animation-delay: 0s !important; }
+}

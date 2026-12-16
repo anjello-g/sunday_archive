@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "id": "cinematic",
+  "name": "Cinematic",
+  "audience": "unisex",
+  "category": "Film",
+  "family": "film",
+  "tags": [
+    "unisex",
+    "film"
+  ],
+  "layout": {
+    "id": "1x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#1B1A17",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#F5F2EA",
+    "borderWidth": 8,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "header",
+      "type": "text",
+      "x": 48,
+      "y": 180,
+      "width": 1104,
+      "height": 160,
+      "align": "center",
+      "text": "SUNDAY CINEMA",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 99,
+      "color": "#F5F2EA",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.2
+    },
+    {
+      "id": "credits",
+      "type": "text",
+      "x": 48,
+      "y": 1280,
+      "width": 1104,
+      "height": 72,
+      "align": "center",
+      "text": "REEL 01 · {{date}}",
+      "fontFamily": "Instrument Sans",
+      "fontWeight": 600,
+      "fontSize": 40,
+      "letterSpacing": 0.18,
+      "color": "#F5F2EA",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "rule",
+      "type": "text",
+      "x": 48,
+      "y": 1445,
+      "width": 1104,
+      "height": 62,
+      "align": "center",
+      "text": "SUNDAY ARCHIVE",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 48,
+      "color": "#F5F2EA",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.2
+    },
+    {
+      "id": "frill-family",
+      "type": "frill",
+      "asset": "frills/sprockets.svg",
+      "edge": "sides",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "cool"
+}

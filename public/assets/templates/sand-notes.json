@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "sand-notes",
+  "name": "Sand Notes",
+  "audience": "unisex",
+  "category": "Minimal",
+  "family": "gallery",
+  "tags": [
+    "unisex",
+    "minimal"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#F5F2EA",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#1B1A17",
+    "borderWidth": 2,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1550,
+      "width": 528,
+      "height": 55,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 42,
+      "letterSpacing": 0.22,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1660,
+      "width": 528,
+      "height": 31,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 24,
+      "letterSpacing": 0,
+      "color": "#3A52E8",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts.",
+  "photoGrade": "clean"
+}

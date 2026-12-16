@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "name": "Sunday Archive",
+  "color": {
+    "milk": "#FBF7F2",
+    "cream": "#FFFDF9",
+    "ink": "#2B2724",
+    "inkSoft": "#5E564C",
+    "line": "#E7E0D4",
+    "blush": "#F8C9D4",
+    "roseDeep": "#8C4A5C",
+    "lavender": "#E6DBF5",
+    "butter": "#FBE9A7",
+    "mint": "#D8EDE0",
+    "sky": "#CFE3F1",
+    "navy": "#14213D",
+    "cocoa": "#7A5A47"
+  },
+  "font": {
+    "ui": "Manrope",
+    "display": "Playfair Display",
+    "script": "Caveat"
+  },
+  "radius": {
+    "card": 16,
+    "pill": 999,
+    "photo": 14
+  },
+  "touchTargetMin": 44
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs>
+    <linearGradient id="washiGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F4C6D0" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#F8C9D4" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#F4C6D0" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <!-- Washi tape strip with torn edges -->
+  <path d="M2 9 L3 7 L5 8 L7 6 L9 8 L12 6 L15 8 L17 6 L19 8 L21 7 L22 9 L22 15 L21 17 L19 16 L17 18 L15 16 L12 18 L9 16 L7 18 L5 16 L3 17 L2 15 Z" fill="url(#washiGrad)" stroke="#E89AAE" stroke-width="0.3"/>
+  <!-- Subtle pattern lines -->
+  <line x1="6" y1="9" x2="6" y2="15" stroke="#FFFDF9" stroke-width="0.5" opacity="0.5"/>
+  <line x1="12" y1="9" x2="12" y2="15" stroke="#FFFDF9" stroke-width="0.5" opacity="0.5"/>
+  <line x1="18" y1="9" x2="18" y2="15" stroke="#FFFDF9" stroke-width="0.5" opacity="0.5"/>
+</svg>

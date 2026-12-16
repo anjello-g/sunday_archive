@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "id": "big-title-grid",
+  "name": "Big Title Grid",
+  "audience": "unisex",
+  "category": "Minimal",
+  "family": "gallery",
+  "tags": [
+    "unisex",
+    "minimal"
+  ],
+  "layout": {
+    "id": "2x2",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#F5F2EA",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#1B1A17",
+    "borderWidth": 2,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "header",
+      "type": "text",
+      "x": 48,
+      "y": 54,
+      "width": 1104,
+      "height": 234,
+      "align": "center",
+      "text": "SUNDAY",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 207,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 48,
+      "y": 1197,
+      "width": 1104,
+      "height": 171,
+      "align": "center",
+      "text": "four little cuts",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 126,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 48,
+      "y": 1368,
+      "width": 1104,
+      "height": 63,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 40,
+      "letterSpacing": 0.15,
+      "color": "#3A52E8",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "clean"
+}

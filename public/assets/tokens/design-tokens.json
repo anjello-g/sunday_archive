@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 2,
+  "name": "Sunday Archive",
+  "color": {
+    "paper": { "DEFAULT": "#F5F2EA", "deep": "#ECE7DA" },
+    "ink": { "DEFAULT": "#1B1A17", "soft": "#55514A" },
+    "blue": "#3A52E8",
+    "mist": "#D9E0FF",
+    "sun": "#FFD23F",
+    "blush": "#FFC6D3",
+    "tomato": "#F2553D",
+    "mint": "#BFE3C8",
+    "white": "#FFFFFF"
+  },
+  "font": {
+    "display": "Fraunces Variable",
+    "ui": "Instrument Sans Variable",
+    "hand": "Gaegu",
+    "stamp": "DM Mono"
+  },
+  "type": {
+    "displayXl": { "size": "clamp(88px, 17vw, 240px)", "lineHeight": 0.84, "weight": 800, "tracking": "-0.03em", "family": "display" },
+    "displayL": { "size": "clamp(48px, 8vw, 104px)", "lineHeight": 0.95, "weight": 800, "tracking": "-0.02em", "family": "display" },
+    "h2": { "size": "32px", "lineHeight": 1.1, "weight": 700, "tracking": "-0.01em", "family": "display" },
+    "body": { "size": "17px", "lineHeight": 1.5, "weight": 400, "tracking": "0", "family": "ui" },
+    "label": { "size": "13px", "lineHeight": 1.2, "weight": 600, "tracking": "0.01em", "family": "ui" },
+    "stamp": { "size": "12px", "lineHeight": 1.2, "weight": 400, "tracking": "0.12em", "family": "stamp" }
+  },
+  "radius": { "input": 12, "card": 20, "sheet": 28, "pill": 999 },
+  "shadow": {
+    "sticker": "3px 3px 0 #1B1A17",
+    "stickerPressed": "1px 1px 0 #1B1A17",
+    "paper": "0 10px 24px rgba(27,26,23,.16), 0 2px 0 rgba(27,26,23,.08)"
+  },
+  "border": { "control": 2, "card": "1px solid rgba(27,26,23,.12)" },
+  "spacing": [4, 8, 12, 16, 24, 36, 48, 72],
+  "grid": {
+    "landscape": { "columns": 12, "gutter": 24, "margin": 48 },
+    "portrait": { "columns": 8, "gutter": 24, "margin": 48 },
+    "phone": { "columns": 4, "gutter": 20, "margin": 20 }
+  },
+  "texture": { "paperGrainOpacity": 0.04, "halftoneOpacity": 0.08 },
+  "motion": {
+    "printOut": "600ms cubic-bezier(.2,.8,.2,1)",
+    "shutterFlash": "120ms",
+    "countdownSpring": "900ms",
+    "stickerSlap": "220ms",
+    "wallDrift": { "distance": 6, "loop": "9s" }
+  },
+  "touchTargetMin": 44
+}

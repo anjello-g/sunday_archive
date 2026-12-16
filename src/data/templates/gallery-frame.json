@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "id": "gallery-frame",
+  "name": "Gallery Frame",
+  "audience": "unisex",
+  "category": "Minimal",
+  "family": "gallery",
+  "tags": [
+    "unisex",
+    "minimal"
+  ],
+  "layout": {
+    "id": "1x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#F5F2EA",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#1B1A17",
+    "borderWidth": 2,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "header",
+      "type": "text",
+      "x": 48,
+      "y": 117,
+      "width": 1104,
+      "height": 72,
+      "align": "center",
+      "text": "ARCHIVE No. 01",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 36,
+      "letterSpacing": 0.24,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "x": 48,
+      "y": 1017,
+      "width": 1104,
+      "height": 108,
+      "align": "center",
+      "text": "Sunday, December",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 72,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "x": 48,
+      "y": 1125,
+      "width": 1104,
+      "height": 63,
+      "align": "center",
+      "text": "fourteenth, twenty twenty-six",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 58,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "rule",
+      "type": "text",
+      "x": 564,
+      "y": 1242,
+      "width": 72,
+      "height": 3,
+      "align": "center",
+      "text": "",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 1,
+      "color": "#1B1A17",
+      "background": "#2B2724",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "clean"
+}

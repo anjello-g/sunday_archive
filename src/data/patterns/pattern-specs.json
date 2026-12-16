@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "note": "SVGs are default-colour previews. The renderer must regenerate patterns on canvas from these specs so colour, scale, rotation and opacity stay editable.",
+  "patterns": {
+    "polka-dots": {
+      "tile": 48,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "rotation",
+        "opacity"
+      ]
+    },
+    "gingham": {
+      "tile": 48,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "rotation",
+        "opacity"
+      ]
+    },
+    "checker": {
+      "tile": 48,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "rotation",
+        "opacity"
+      ]
+    },
+    "stripes": {
+      "tile": 32,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "rotation",
+        "opacity"
+      ]
+    },
+    "denim-lines": {
+      "tile": 12,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "plaid": {
+      "tile": 60,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "neon-grid": {
+      "tile": 44,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "tiny-dots": {
+      "tile": 40,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "stars-night": {
+      "tile": 70,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "paper-grain": {
+      "tile": 64,
+      "params": [
+        "color",
+        "opacity"
+      ]
+    }
+  }
+}

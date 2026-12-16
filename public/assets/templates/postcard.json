@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "postcard",
+  "name": "Postcard",
+  "audience": "unisex",
+  "category": "Minimal",
+  "family": "gallery",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "minimal"
+  ],
+  "layout": {
+    "id": "1x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#F5F2EA",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#1B1A17",
+    "borderWidth": 2,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 48,
+      "y": 1180,
+      "width": 1104,
+      "height": 80,
+      "align": "center",
+      "text": "wish you were here",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 60,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "x": 48,
+      "y": 1280,
+      "width": 1104,
+      "height": 40,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 36,
+      "letterSpacing": 0.15,
+      "color": "#3A52E8",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "stk-1",
+      "type": "sticker",
+      "asset": "stickers/text-badge.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -3,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "clean"
+}

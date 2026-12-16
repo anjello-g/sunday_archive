@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "count": 30,
+  "templates": [
+    "milk-cloud", "cherry-blossom", "seoul-mono", "pink-picnic", "blue-picnic",
+    "ribbon-frill", "lavender-day", "butter-dots", "mint-dots", "plain-cream",
+    "y2k-chrome", "cafe-day", "navy-roll", "graphite", "forest-plaid",
+    "denim-days", "pit-stop", "sand-notes", "midnight-stars", "retro-arcade",
+    "polaroid", "cinematic", "gallery-frame", "film-roll", "contact-sheet",
+    "postcard", "scrapbook", "polaroid-grid", "big-title-grid", "pastel-rounded-six"
+  ]
+}

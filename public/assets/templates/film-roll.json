@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "film-roll",
+  "name": "Film Roll",
+  "audience": "unisex",
+  "category": "Film",
+  "family": "film",
+  "tags": [
+    "unisex",
+    "film"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "background": {
+    "base": "#1B1A17",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#F5F2EA",
+    "borderWidth": 8,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1558,
+      "width": 528,
+      "height": 55,
+      "align": "center",
+      "text": "SUNDAY ARCHIVE",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 42,
+      "letterSpacing": 0.2,
+      "color": "#F5F2EA",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1652,
+      "width": 528,
+      "height": 31,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 24,
+      "letterSpacing": 0,
+      "color": "#FFD23F",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-1",
+      "type": "frill",
+      "asset": "frills/sprockets.svg",
+      "edge": "sides",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "photoGrade": "cool"
+}
