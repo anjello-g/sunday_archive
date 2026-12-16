@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "ballet-satin",
+  "name": "Ballet Satin",
+  "audience": "soft",
+  "category": "Frills",
+  "family": "soft",
+  "isNew": true,
+  "tags": [
+    "frills",
+    "balletcore",
+    "pink"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#F7DDE6",
+    "overlays": [
+      {
+        "type": "linear-gradient",
+        "angle": 135,
+        "stops": [
+          [
+            "#FFF1F5",
+            0
+          ],
+          [
+            "#F2B8CB",
+            1
+          ]
+        ],
+        "opacity": 0.5
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 30,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/bow.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/bow.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 100,
+      "height": 100,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-edge",
+      "type": "frill",
+      "asset": "frills/pearl-dots.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Ballet Pink",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontSize": 62,
+      "color": "#B03F68",
+      "locked": false,
+      "visible": true,
+      "fontStyle": "italic"
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#9C3D5E",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Satin pink with bows and a pearl edge."
+}

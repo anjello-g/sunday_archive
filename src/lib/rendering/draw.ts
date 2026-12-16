@@ -373,6 +373,14 @@ function contactShadowSprite(
   const h = Math.ceil(maxY) + pad - y;
   if (!(w > 0 && h > 0) || w * h > 4_000_000) return null;
 
+  // shadowBlur / shadowOffset ignore the CTM (they are device pixels), so the
+  // transform's scale is applied to them by hand: the same shadow relative to
+  // the slot at every render size.
+  const tScale = Math.max(Math.abs(m.a), Math.abs(m.b)) || 1;
+  const blur = shadow.blur * tScale;
+  const offX = shadow.x * tScale;
+  const offY = shadow.y * tScale;
+
   const key = [
     m.a, m.b, m.c, m.d, m.e, m.f,
     slot.x, slot.y, slot.w, slot.h, radius,
@@ -389,9 +397,9 @@ function contactShadowSprite(
   // The same transform, moved to whole pixels: no resampling on the blit.
   sctx.setTransform(m.a, m.b, m.c, m.d, m.e - x, m.f - y);
   sctx.shadowColor = shadow.color;
-  sctx.shadowBlur = shadow.blur;
-  sctx.shadowOffsetX = shadow.x;
-  sctx.shadowOffsetY = shadow.y;
+  sctx.shadowBlur = blur;
+  sctx.shadowOffsetX = offX;
+  sctx.shadowOffsetY = offY;
   sctx.fillStyle = PALETTE.white;
   roundRect(sctx, slot.x, slot.y, slot.w, slot.h, radius);
   sctx.fill();
@@ -447,10 +455,12 @@ export function drawPhotoSlot(
     ctx.drawImage(sprite.canvas, sprite.x, sprite.y);
     ctx.restore();
   } else {
+    // Shadow blur/offsets are device pixels (they ignore the ctx.scale above),
+    // so the render scale is applied by hand — same shadow at every size.
     ctx.shadowColor = shadow.color;
-    ctx.shadowBlur = shadow.blur;
-    ctx.shadowOffsetX = shadow.x;
-    ctx.shadowOffsetY = shadow.y;
+    ctx.shadowBlur = shadow.blur * scale;
+    ctx.shadowOffsetX = shadow.x * scale;
+    ctx.shadowOffsetY = shadow.y * scale;
     ctx.fillStyle = PALETTE.white;
     roundRect(ctx, slot.x, slot.y, slot.w, slot.h, frame.cornerRadius);
     ctx.fill();
@@ -581,7 +591,7 @@ export function drawFrill(ctx: CanvasRenderingContext2D, el: FrillElement, scale
   ctx.restore();
 }
 
-export function drawBackground(ctx: CanvasRenderingContext2D, base: string, overlays: Overlay[], w: number, h: number) {
+export function drawBackground(ctx: CanvasRenderingContext2D, base: string, overlays: Overlay[], w: number, h: number, renderScale = 1) {
   ctx.save();
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
@@ -593,7 +603,7 @@ export function drawBackground(ctx: CanvasRenderingContext2D, base: string, over
       raw.type === "pattern" || raw.type === "linear-gradient" || raw.type === "radial-gradient"
         ? { ...raw, opacity: Math.min(raw.opacity ?? 1, 0.2) }
         : raw;
-    if (ov.type === "pattern") drawPatternOverlay({ ctx, canvasW: w, canvasH: h, overlay: ov });
+    if (ov.type === "pattern") drawPatternOverlay({ ctx, canvasW: w, canvasH: h, overlay: ov, renderScale });
     if (ov.type === "linear-gradient") drawLinearGradient({ ctx, canvasW: w, canvasH: h, overlay: ov });
     if (ov.type === "radial-gradient") drawRadialGradient({ ctx, canvasW: w, canvasH: h, overlay: ov });
     if (ov.type === "solid") {
@@ -608,19 +618,25 @@ export function drawBackground(ctx: CanvasRenderingContext2D, base: string, over
 
 // --- Material passes (design review: paper grain, vignette, strip corners) ---
 
-// Seeded noise so preview equals export. Generates a deterministic grain tile.
-let grainTileCache: HTMLCanvasElement | null = null;
-function getGrainTile(): HTMLCanvasElement {
-  if (grainTileCache) return grainTileCache;
-  const size = 128;
+// Seeded noise so preview equals export. The tile is built per render scale:
+// the 128 x 128 grid of values lives in LOGICAL units and each value is
+// painted as a scale x scale block, so the grain has the same frequency at
+// any canvas size (downsampling a 2x render recovers the 1x grain).
+const grainTileCache = new Map<number, HTMLCanvasElement>();
+function getGrainTile(renderScale: number): HTMLCanvasElement {
+  const s = Math.max(1, Math.min(4, Math.round(renderScale)));
+  const cached = grainTileCache.get(s);
+  if (cached) return cached;
+  const logical = 128;
   const tile = document.createElement("canvas");
-  tile.width = size;
-  tile.height = size;
+  tile.width = logical * s;
+  tile.height = logical * s;
   const tctx = tile.getContext("2d");
   if (!tctx) return tile;
-  const imgData = tctx.createImageData(size, size);
+  const imgData = tctx.createImageData(logical * s, logical * s);
   const data = imgData.data;
-  // Seeded PRNG (mulberry32) — deterministic so preview == export.
+  // Seeded PRNG (mulberry32) — one value per logical cell, in the same order
+  // whatever the scale, so every render size sees the same grain.
   let seed = 12345;
   const rng = () => {
     seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
@@ -628,19 +644,30 @@ function getGrainTile(): HTMLCanvasElement {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  for (let i = 0; i < data.length; i += 4) {
-    const v = rng() * 255;
-    data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+  for (let y = 0; y < logical; y += 1) {
+    for (let x = 0; x < logical; x += 1) {
+      const v = Math.round(rng() * 255);
+      for (let by = 0; by < s; by += 1) {
+        for (let bx = 0; bx < s; bx += 1) {
+          const i = ((y * s + by) * logical * s + x * s + bx) * 4;
+          data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+        }
+      }
+    }
   }
   tctx.putImageData(imgData, 0, 0);
-  grainTileCache = tile;
+  grainTileCache.set(s, tile);
+  // A handful of scales is all the app uses; don't grow forever.
+  if (grainTileCache.size > 4) {
+    const oldest = grainTileCache.keys().next().value;
+    if (oldest !== undefined) grainTileCache.delete(oldest);
+  }
   return tile;
 }
 
 // Paper grain: 3-5% opacity noise over the entire strip, multiply blend.
-export function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number) {
-  const tile = getGrainTile();
-  const pattern = ctx.createPattern(tile, "repeat");
+export function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number, renderScale = 1) {
+  const pattern = ctx.createPattern(getGrainTile(renderScale), "repeat");
   if (!pattern) return;
   ctx.save();
   ctx.globalAlpha = 0.04;
@@ -660,7 +687,7 @@ const edgeSprites = new Map<string, HTMLCanvasElement>();
 const MAX_EDGE_SPRITE_PIXELS = 1_500_000;
 const MAX_EDGE_SPRITES = 4;
 
-function paintStripEdge(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
+function paintStripEdge(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number, renderScale = 1) {
   ctx.save();
   // Clip to rounded rect so anything outside the corners is hidden.
   ctx.beginPath();
@@ -671,7 +698,7 @@ function paintStripEdge(ctx: CanvasRenderingContext2D, w: number, h: number, rad
     ctx.moveTo(radius, 0);
     ctx.lineTo(w - radius, 0);
     ctx.quadraticCurveTo(w, 0, w, radius);
-    ctx.lineTo(w, h - radius);
+    ctx.lineTo(w - radius, h - radius);
     ctx.quadraticCurveTo(w, h, w - radius, h);
     ctx.lineTo(radius, h);
     ctx.quadraticCurveTo(0, h, 0, h - radius);
@@ -679,23 +706,25 @@ function paintStripEdge(ctx: CanvasRenderingContext2D, w: number, h: number, rad
     ctx.quadraticCurveTo(0, 0, radius, 0);
   }
   ctx.clip();
-  // Faint edge shadow inside the clip.
+  // Faint edge shadow inside the clip. shadowBlur and lineWidth are device
+  // pixels, so they carry the render scale by hand: the same edge at every
+  // render size.
   ctx.shadowColor = "rgba(27, 26, 23, 0.12)";
-  ctx.shadowBlur = 8;
+  ctx.shadowBlur = 8 * renderScale;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
   ctx.strokeStyle = "rgba(27, 26, 23, 0.06)";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = Math.max(1, renderScale);
   ctx.strokeRect(0, 0, w, h);
   ctx.restore();
 }
 
-export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
+export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number, renderScale = 1) {
   const cw = ctx.canvas.width;
   const ch = ctx.canvas.height;
   let sprite: HTMLCanvasElement | null = null;
   if (cw * ch <= MAX_EDGE_SPRITE_PIXELS) {
-    const key = `${cw}x${ch}:${w}:${h}:${radius}`;
+    const key = `${cw}x${ch}:${w}:${h}:${radius}:${renderScale}`;
     sprite = edgeSprites.get(key) ?? null;
     if (!sprite) {
       const canvas = document.createElement("canvas");
@@ -703,7 +732,7 @@ export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: nu
       canvas.height = ch;
       const sctx = canvas.getContext("2d");
       if (sctx) {
-        paintStripEdge(sctx, w, h, radius);
+        paintStripEdge(sctx, w, h, radius, renderScale);
         sprite = canvas;
         if (edgeSprites.size >= MAX_EDGE_SPRITES) {
           const oldest = edgeSprites.keys().next().value;
@@ -717,7 +746,7 @@ export function drawStripCorners(ctx: CanvasRenderingContext2D, w: number, h: nu
     ctx.drawImage(sprite, 0, 0);
     return;
   }
-  paintStripEdge(ctx, w, h, radius);
+  paintStripEdge(ctx, w, h, radius, renderScale);
 }
 
 // Default contact shadow under every photo — replaces the per-template

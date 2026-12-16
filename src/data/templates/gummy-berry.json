@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "gummy-berry",
+  "name": "Gummy Berry",
+  "audience": "soft",
+  "category": "Cute",
+  "family": "soft",
+  "isNew": true,
+  "tags": [
+    "soft",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#FFDFE9",
+    "overlays": [
+      {
+        "type": "radial-gradient",
+        "at": [
+          0.5,
+          0.3
+        ],
+        "color": "#FFFFFF",
+        "radius": 0.55,
+        "opacity": 0.2
+      },
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#FFFFFF",
+        "scale": 1,
+        "opacity": 0.12,
+        "secondaryColor": "#FFDFE9"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 28,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/heart.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1500,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 65,
+      "color": "#C2537A",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1668,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Gaegu",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#C2537A",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

@@ -71,7 +71,10 @@ export function BottomSheet({ open, onClose, title, label, children }: BottomShe
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
       >
-        <div className="mb-3 flex items-start justify-between gap-4">
+        {/* The head never scrolls away: on a phone the settings sheet is
+            taller than the screen, and the Close button has to stay in
+            reach. The body below it is what scrolls. */}
+        <div className="sheet-head mb-3 flex items-start justify-between gap-4">
           <div className="min-w-0">
             {label && <div className="t-stamp text-ink-soft">{label}</div>}
             {title && (
@@ -82,7 +85,7 @@ export function BottomSheet({ open, onClose, title, label, children }: BottomShe
           </div>
           <IconButton icon={X} label="Close" onClick={onClose} />
         </div>
-        {children}
+        <div className="sheet-body">{children}</div>
       </div>
     </div>
   );

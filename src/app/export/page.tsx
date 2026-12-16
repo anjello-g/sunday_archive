@@ -14,13 +14,14 @@
 // so the fourth card is the Projects wall instead — the strip is already
 // saved there when this screen opens.
 //
-// Saving on a phone (improvement plan, part C): "Save to Photos" and "AirDrop"
-// open the system share sheet with the image file and nothing else, which is
-// the one web route to both Save Image (Photos) and the AirDrop row. "Save as
-// file" is the plain download, which on iPhone and iPad goes to Files. When
-// the sheet is missing (an http:// address, a browser without share) or a
-// share fails, the strip is shown as a picture to press and hold, with the
-// reason in words. A failed share never turns into a silent download.
+// Saving on a phone (improvement plan, part C): "Save to Photos" opens the
+// system share sheet with the image file and nothing else — the one web route
+// to Save Image (Photos); the same sheet carries the AirDrop row (Quick Share
+// on Android), so one share card covers both. "Save as file" is the plain
+// download, which on iPhone and iPad goes to Files. When the sheet is missing
+// (an http:// address, a browser without share) or a share fails, the strip is
+// shown as a picture to press and hold, with the reason in words. A failed
+// share never turns into a silent download.
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
@@ -53,7 +54,7 @@ import { useHydrated } from "@/lib/useHydrated";
 import { usePref } from "@/lib/storage/prefs";
 import { startPrinterSounds, stopPrinterSounds } from "@/lib/exporter/printSound";
 import { getTemplate } from "@/lib/templates";
-import { Download, FolderOpen, Images, Printer, RotateCcw, Share2, AlertTriangle, X } from "lucide-react";
+import { Download, FolderOpen, Images, Printer, RotateCcw, AlertTriangle, X } from "lucide-react";
 
 const FORMATS: Array<{ id: ExportFormat; label: string }> = [
   { id: "png", label: "PNG" },
@@ -193,24 +194,66 @@ export default function ExportPage() {
     router.push("/");
   };
 
-  // GIF of the shots (plan: "GIF from the shots"): one frame per placed photo.
-  const onGif = async () => {
-    try {
-      setStatus("preparing");
-      setStatusMsg("Building the GIF…");
-      const blob = await renderShotGif(photos, { ratio: getShapeRatio(shapeId) });
-      const now = new Date();
-      const stamp = `Sunday-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-        now.getDate()
-      ).padStart(2, "0")}.gif`;
-      downloadBlob(new File([blob], stamp, { type: "image/gif" }), stamp);
-      setStatus("ready");
-      setStatusMsg("GIF saved.");
+  // GIF of the shots: one frame per placed photo. It is built in the
+  // background as soon as the shots are in, so the Share tap can open the
+  // system share sheet (AirDrop, Messages, Save Image) at once. iOS only opens
+  // the sheet within a short moment of the tap, so a GIF built inside the tap
+  // would fail.
+  const [gifFile, setGifFile] = useState<File | null>(null);
+  const [gifState, setGifState] = useState<"idle" | "making" | "ready" | "error">("idle");
+  useEffect(() => {
+    let cancelled = false;
+    // The state moves inside the async body: setState synchronously in the
+    // effect's own body would trigger cascading renders.
+    (async () => {
+      if (photos.length === 0) {
+        setGifFile(null);
+        setGifState("idle");
+        return;
+      }
+      setGifFile(null);
+      setGifState("making");
+      try {
+        const blob = await renderShotGif(photos, { ratio: getShapeRatio(shapeId), template });
+        if (cancelled) return;
+        const now = new Date();
+        const stamp = `Sunday-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+          now.getDate()
+        ).padStart(2, "0")}.gif`;
+        setGifFile(new File([blob], stamp, { type: "image/gif" }));
+        setGifState("ready");
+      } catch {
+        if (!cancelled) setGifState("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [photos, shapeId, template]);
+
+  // Share the GIF: the share call is the first thing after the tap, with the
+  // file already made and nothing but { files } (see lib/exporter/share.ts).
+  const onShareGif = async () => {
+    if (!gifFile) return;
+    const outcome = await shareImageFile(gifFile);
+    if (outcome === "shared") {
+      setStatusMsg("GIF shared.");
       setDone(true);
-    } catch (e: any) {
-      setStatus("error");
-      setStatusMsg(e?.message || "GIF failed.");
+    } else if (outcome === "cancelled") {
+      setStatusMsg("Share cancelled.");
+    } else {
+      // No share sheet here (http://, an old browser): keep it as a file.
+      downloadBlob(gifFile, gifFile.name);
+      setStatusMsg("GIF saved as a file.");
+      setDone(true);
     }
+  };
+
+  const onGif = () => {
+    if (!gifFile) return;
+    downloadBlob(gifFile, gifFile.name);
+    setStatusMsg("GIF saved.");
+    setDone(true);
   };
 
   const canvasDef = getCanvasForLayout(layoutId, shapeId);
@@ -350,9 +393,9 @@ export default function ExportPage() {
     };
   }, [cache, format, scale, includeBg, fileKey, releasePrepared]);
 
-  // Save to Photos and AirDrop: the same tap, the same file, only the hint
-  // differs. The share call is the first thing after the tap, with the file
-  // that was made beforehand.
+  // Save to Photos: the share call is the first thing after the tap, with the
+  // file that was made beforehand. The same sheet also carries the AirDrop
+  // row, so it covers both destinations.
   const onShare = async () => {
     const current = preparedRef.current;
     if (!current || current.key !== fileKey) return;
@@ -560,7 +603,7 @@ export default function ExportPage() {
           )}
         </section>
 
-        {/* Save to Photos / AirDrop / Save as file / Print / Strip Wall bento. */}
+        {/* Save to Photos / Save as file / Print / Strip Wall bento. */}
         <section aria-label="Share and save" className="anim-rise col-span-4 min-w-0 md:col-span-6" style={{ "--rise-delay": "120ms" } as CSSProperties}>
           <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2">
             {/* Save to Photos: the share sheet with the image file and nothing
@@ -583,7 +626,7 @@ export default function ExportPage() {
               <p className="t-stamp text-ink-soft">
                 {format === "pdf"
                   ? "In the sheet, tap Save to Files. Photos keeps PNG or JPEG only."
-                  : "In the sheet, tap Save Image. The strip lands in Photos."}
+                  : "In the sheet, tap Save Image — the strip lands in Photos. AirDrop is in the same sheet."}
               </p>
               {shareOff && shareReason !== null && (
                 <div className="flex w-full flex-col gap-2" data-testid="share-fallback">
@@ -593,23 +636,6 @@ export default function ExportPage() {
                   <HoldPicture url={prepared?.url ?? null} ios={ios} android={android} compact />
                 </div>
               )}
-            </div>
-
-            {/* AirDrop: the same tap and file as Save to Photos; only the
-                hint differs. Android has Quick Share in place of AirDrop. */}
-            <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "240ms" } as CSSProperties}>
-              <h2 className="t-label">{ios ? "AirDrop" : "Share"}</h2>
-              <Button onClick={() => void onShare()} disabled={!fileReady || shareOff} className="w-full justify-center">
-                <Share2 size={18} aria-hidden /> {ios ? "AirDrop" : "Share"}
-              </Button>
-              <p className="t-stamp text-ink-soft">
-                {ios
-                  ? "Choose AirDrop, then your device."
-                  : android
-                    ? "Choose Quick Share, then your device."
-                    : "Choose AirDrop (Mac) or your share app, then your device."}
-              </p>
-              <p className="t-stamp text-ink-soft">Sends the same {format === "pdf" ? "PDF" : format.toUpperCase()} file as Save to Files.</p>
             </div>
 
             {/* Save as file: the plain download. On iPhone and iPad a download
@@ -622,9 +648,18 @@ export default function ExportPage() {
               <Button variant="secondary" onClick={onDownload} disabled={!fileReady} className="w-full justify-center">
                 <Download size={18} aria-hidden /> Save as file
               </Button>
-              <Button variant="secondary" onClick={() => void onGif()} className="w-full justify-center">
-                <Images size={18} aria-hidden /> Save the shots as a GIF
+              <Button
+                variant="secondary"
+                onClick={() => void onShareGif()}
+                disabled={gifState !== "ready"}
+                className="w-full justify-center"
+              >
+                <Images size={18} aria-hidden />{" "}
+                {gifState === "making" ? "Making the GIF…" : gifState === "error" ? "GIF failed" : "Share the GIF (AirDrop, Photos)"}
               </Button>
+              <button type="button" className="btn-ghost" onClick={onGif} disabled={gifState !== "ready"}>
+                Save the GIF as a file
+              </button>
             </div>
 
             <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "300ms" } as CSSProperties}>

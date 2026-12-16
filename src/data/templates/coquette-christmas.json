@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "coquette-christmas",
+  "name": "Coquette Christmas",
+  "audience": "soft",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "christmas",
+    "coquette"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#FBD3DC",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "gingham",
+        "color": "#E63946",
+        "scale": 1,
+        "opacity": 0.15,
+        "secondaryColor": "#FBD3DC"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFDF9",
+    "borderWidth": 12,
+    "cornerRadius": 28,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/ribbon-red.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/santa-hat.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/ornament.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-edge",
+      "type": "frill",
+      "asset": "frills/scallop-edge.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Coquette Christmas",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontSize": 54,
+      "color": "#B3202E",
+      "locked": false,
+      "visible": true,
+      "fontStyle": "italic"
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#9C3A45",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Pink gingham with red bows; scalloped bottom edge."
+}

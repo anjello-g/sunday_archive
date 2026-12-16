@@ -9,6 +9,8 @@ interface PatternCtx {
   canvasW: number;
   canvasH: number;
   overlay: Overlay;
+  /** Physical pixels per logical unit of this render. Tiles must grow with it. */
+  renderScale?: number;
 }
 
 const TILE_SIZES: Record<string, number> = {
@@ -24,29 +26,11 @@ const TILE_SIZES: Record<string, number> = {
   "paper-grain": 64,
 };
 
-function makeTile(
-  ctx: CanvasRenderingContext2D,
-  draw: (c: CanvasRenderingContext2D, color: string, secondary: string) => void,
-  size: number,
-  color: string,
-  secondary: string
-): CanvasPattern | null {
-  const tile = document.createElement("canvas");
-  tile.width = size;
-  tile.height = size;
-  const tctx = tile.getContext("2d");
-  if (!tctx) return null;
-  tctx.fillStyle = secondary;
-  tctx.fillRect(0, 0, size, size);
-  draw(tctx, color, secondary);
-  return ctx.createPattern(tile, "repeat");
-}
-
-function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, secondary: string) => void {
-  const size = TILE_SIZES[id] || 48;
+function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, secondary: string, size: number) => void {
+  const base = TILE_SIZES[id] || 48;
   switch (id) {
     case "polka-dots":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.fillStyle = color;
         c.beginPath();
         c.arc(size / 4, size / 4, size / 9.6, 0, Math.PI * 2);
@@ -54,7 +38,7 @@ function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, s
         c.fill();
       };
     case "gingham":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.globalAlpha = 0.32;
         c.fillStyle = color;
         c.fillRect(0, 0, size / 2, size);
@@ -62,25 +46,25 @@ function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, s
         c.globalAlpha = 1;
       };
     case "checker":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.fillStyle = color;
         c.fillRect(0, 0, size / 2, size / 2);
         c.fillRect(size / 2, size / 2, size / 2, size / 2);
       };
     case "stripes":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.fillStyle = color;
         c.fillRect(0, 0, size / 2, size);
       };
     case "denim-lines":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.globalAlpha = 0.12;
         c.fillStyle = color;
         c.fillRect(0, 0, size / 6, size);
         c.globalAlpha = 1;
       };
     case "plaid":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.globalAlpha = 0.12;
         c.fillStyle = color;
         c.fillRect(0, 0, size / 5, size);
@@ -88,10 +72,10 @@ function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, s
         c.globalAlpha = 1;
       };
     case "neon-grid":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.strokeStyle = color;
         c.globalAlpha = 0.25;
-        c.lineWidth = 2;
+        c.lineWidth = Math.max(1, size / 22);
         c.beginPath();
         c.moveTo(0, 0);
         c.lineTo(size, 0);
@@ -101,29 +85,29 @@ function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, s
         c.globalAlpha = 1;
       };
     case "tiny-dots":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.fillStyle = color;
         c.beginPath();
         c.arc(size / 2, size / 2, size / 13, 0, Math.PI * 2);
         c.fill();
       };
     case "stars-night":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.fillStyle = color;
         c.beginPath();
-        c.arc(size / 5, size / 3.5, 2, 0, Math.PI * 2);
-        c.arc((5 * size) / 7, (5 * size) / 7, 1.5, 0, Math.PI * 2);
-        c.arc(size / 2, size / 9, 1, 0, Math.PI * 2);
+        c.arc(size / 5, size / 3.5, size / 35, 0, Math.PI * 2);
+        c.arc((5 * size) / 7, (5 * size) / 7, size / 46.7, 0, Math.PI * 2);
+        c.arc(size / 2, size / 9, size / 70, 0, Math.PI * 2);
         c.fill();
       };
     case "paper-grain":
-      return (c, color) => {
+      return (c, color, _secondary, size = base) => {
         c.globalAlpha = 0.08;
         c.fillStyle = color;
         [[size / 8, size / 5], [(5 * size) / 8, (3 * size) / 6], [size / 3, (5 * size) / 6]].forEach(
           ([x, y]) => {
             c.beginPath();
-            c.arc(x, y, 0.8, 0, Math.PI * 2);
+            c.arc(x, y, size / 80, 0, Math.PI * 2);
             c.fill();
           }
         );
@@ -134,11 +118,15 @@ function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, s
   }
 }
 
-export function drawPatternOverlay({ ctx, overlay }: PatternCtx): void {
+export function drawPatternOverlay({ ctx, overlay, renderScale = 1 }: PatternCtx): void {
   const id = overlay.pattern || "";
   const color = overlay.color || "#FFFFFF";
   const secondary = overlay.secondaryColor || "#FBF7F2";
-  const size = (TILE_SIZES[id] || 48) * (overlay.scale ?? 1);
+  // The tile is sized in LOGICAL units and multiplied by the render scale, so
+  // a pattern covers the same fraction of the strip in the editor preview and
+  // in the 1x / 2x export file. It used to be a fixed pixel size, which is
+  // what made patterns come out half-size in saved images.
+  const size = Math.max(1, Math.round((TILE_SIZES[id] || 48) * (overlay.scale ?? 1) * renderScale));
 
   const draw = drawPattern(id);
   const tile = document.createElement("canvas");
@@ -148,7 +136,7 @@ export function drawPatternOverlay({ ctx, overlay }: PatternCtx): void {
   if (!tctx) return;
   tctx.fillStyle = secondary;
   tctx.fillRect(0, 0, size, size);
-  draw(tctx, color, secondary);
+  draw(tctx, color, secondary, size);
 
   const pattern = ctx.createPattern(tile, "repeat");
   if (!pattern) return;

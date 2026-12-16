@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { newElementId } from "@/lib/editor/document";
+import manifest from "@/data/stickers/stickers.manifest.json";
 import type { StickerElement, FrillElement } from "@/types";
 
 interface ElementsPanelProps {
@@ -10,20 +12,10 @@ interface ElementsPanelProps {
   onAddFrill: (el: FrillElement) => void;
 }
 
-const STICKERS = [
-  "stickers/heart.svg",
-  "stickers/star.svg",
-  "stickers/sparkle.svg",
-  "stickers/bow.svg",
-  "stickers/blossom.svg",
-  "stickers/cloud.svg",
-  "stickers/cherry.svg",
-  "stickers/daisy.svg",
-  "stickers/washi-tape.svg",
-  "stickers/film-tab.svg",
-  "stickers/ticket-stub.svg",
-  "stickers/text-badge.svg",
-];
+// Stickers come from one catalog (src/data/stickers/stickers.manifest.json),
+// grouped by category. Add a sticker: drop the SVG in public/assets/stickers
+// and list it in the manifest.
+const CATEGORIES = manifest.categories;
 
 const FRILLS: Array<{ id: string; label: string; edge: "sides" | "top" | "bottom" | "frame" }> = [
   { id: "frills/scallop-edge.svg", label: "Scallop", edge: "bottom" },
@@ -35,6 +27,7 @@ const FRILLS: Array<{ id: string; label: string; edge: "sides" | "top" | "bottom
 ];
 
 export function ElementsPanel({ kind = "both", onAddSticker, onAddFrill }: ElementsPanelProps) {
+  const [cat, setCat] = useState<string>(CATEGORIES[0].id);
   const addSticker = (asset: string) => {
     onAddSticker({
       id: newElementId("sticker"),
@@ -68,9 +61,26 @@ export function ElementsPanel({ kind = "both", onAddSticker, onAddFrill }: Eleme
       {kind !== "frills" && (
         <>
           <p className="text-xs text-ink-soft mb-2">Stickers</p>
+          <div className="flex flex-wrap gap-1.5 mb-2" role="tablist" aria-label="Sticker categories">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={c.id === cat}
+                onClick={() => setCat(c.id)}
+                className={`rounded-full border-2 px-2.5 py-1 text-xs font-semibold transition ${
+                  c.id === cat ? "border-rose-deep bg-cream" : "border-black/5 hover:border-rose-deep"
+                }`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-4 gap-2 mb-4">
-            {STICKERS.map((s) => {
-              const name = s.replace("stickers/", "").replace(".svg", "");
+            {(CATEGORIES.find((c) => c.id === cat) ?? CATEGORIES[0]).stickers.map((sk) => {
+              const s = sk.path;
+              const name = sk.label;
               return (
                 <button
                   key={s}

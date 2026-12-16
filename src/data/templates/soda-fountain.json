@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "soda-fountain",
+  "name": "Soda Fountain",
+  "audience": "unisex",
+  "category": "Picnic",
+  "family": "fresh",
+  "isNew": true,
+  "tags": [
+    "picnic",
+    "diner",
+    "retro"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#FFF2E0",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "checker",
+        "color": "#E63946",
+        "scale": 1,
+        "opacity": 0.18,
+        "secondaryColor": "#FFF2E0"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/cherry.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/strawberry.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 100,
+      "height": 100,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/star.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": 12,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Soda Shop",
+      "fontFamily": "Fraunces",
+      "fontWeight": 800,
+      "fontSize": 66,
+      "color": "#C2182B",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#A04A52",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Red and cream diner checker."
+}

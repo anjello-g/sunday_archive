@@ -21,6 +21,43 @@ export interface UseCameraOptions {
   mirror?: boolean;
 }
 
+// One camera grant per visit. Safari on iPhone and iPad asks again every time
+// getUserMedia runs after the previous stream was stopped — even seconds
+// after Allow — so leaving the booth and coming back meant a new prompt each
+// time. The stream is therefore kept at module level and shared by every
+// visit to the booth: re-entering re-attaches it without asking. A hidden
+// page still stops it at once (the light goes off), and it is released a few
+// minutes after the last visit so the camera is not held forever.
+let sharedStream: MediaStream | null = null;
+let sharedDeviceId: string | undefined;
+let sharedTimer: ReturnType<typeof setTimeout> | null = null;
+const SHARED_IDLE_MS = 3 * 60 * 1000;
+
+/** The shared stream, when its video track is still live. */
+function sharedLive(): MediaStream | null {
+  if (sharedStream && sharedStream.getVideoTracks().some((t) => t.readyState === "live")) return sharedStream;
+  return null;
+}
+
+function stopShared() {
+  if (sharedTimer) {
+    clearTimeout(sharedTimer);
+    sharedTimer = null;
+  }
+  sharedStream?.getTracks().forEach((t) => t.stop());
+  sharedStream = null;
+  sharedDeviceId = undefined;
+}
+
+/** After the last visit leaves, give the camera back if nobody returns. */
+function armSharedRelease() {
+  if (sharedTimer) clearTimeout(sharedTimer);
+  sharedTimer = setTimeout(() => {
+    sharedTimer = null;
+    stopShared();
+  }, SHARED_IDLE_MS);
+}
+
 // The live preview is 1280x720 at 24 fps (see lowPowerCamera.ts): a quarter
 // of the pixels and a fifth fewer frames per second than 1080p at 30. The
 // still is taken separately, at full size where the camera allows it.
@@ -48,20 +85,24 @@ export function useCamera(opts: UseCameraOptions = {}) {
   // development) is stopped at once instead of running unattended.
   const startSeqRef = useRef(0);
 
-  // Stop the tracks only; the wish to have the camera stays as it is.
+  // Stop the camera at once (the page was hidden, a different camera is
+  // wanted): the shared stream is this stream, so it stops with it. The wish
+  // to have the camera stays as it is.
   const halt = useCallback(() => {
-    const s = streamRef.current;
-    if (s) {
-      s.getTracks().forEach((t) => t.stop());
-      streamRef.current = null;
-    }
+    stopShared();
+    streamRef.current = null;
     setStream(null);
   }, []);
 
+  // Leaving the booth: the video element goes, the stream stays warm at app
+  // level so returning needs no new permission. It is released a few minutes
+  // later if nobody comes back.
   const stop = useCallback(() => {
     wantedRef.current = false;
-    halt();
-  }, [halt]);
+    streamRef.current = null;
+    setStream(null);
+    armSharedRelease();
+  }, []);
 
   const enumerate = useCallback(async () => {
     try {
@@ -85,15 +126,38 @@ export function useCamera(opts: UseCameraOptions = {}) {
   const start = useCallback(
     async (deviceId?: string) => {
       const seq = ++startSeqRef.current;
-      setStatus("asking");
       setError(null);
       wantedRef.current = true;
       if (!navigator.mediaDevices?.getUserMedia) {
         setStatus("unavailable");
         return;
       }
-      // Stop any prior stream first.
-      halt();
+      // A camera that is already running (this visit asked before) is
+      // re-attached as it is: asking again would show the permission prompt
+      // on iPhone and iPad a second time.
+      const shared = sharedLive();
+      if (shared && document.visibilityState === "visible" && (!deviceId || deviceId === sharedDeviceId)) {
+        if (sharedTimer) {
+          clearTimeout(sharedTimer);
+          sharedTimer = null;
+        }
+        const track = shared.getVideoTracks()[0];
+        streamRef.current = shared;
+        setStream(shared);
+        setStatus("granted");
+        setActiveDeviceId(sharedDeviceId);
+        deviceIdRef.current = sharedDeviceId;
+        setSettings(cameraSettings(track));
+        logCameraSettings(track);
+        await enumerate();
+        return;
+      }
+      setStatus("asking");
+      // The previous camera (shared or this hook's) must be let go first:
+      // holding two is what makes the next one busy on a phone.
+      stopShared();
+      streamRef.current = null;
+      setStream(null);
       try {
         const video = previewConstraints(deviceId ? undefined : facingMode);
         const constraints: MediaStreamConstraints = {
@@ -117,10 +181,13 @@ export function useCamera(opts: UseCameraOptions = {}) {
         setStatus("granted");
         const track = s.getVideoTracks()[0];
         const id = cameraSettings(track).deviceId;
-        setActiveDeviceId(id as string | undefined);
+        // The one grant of this visit: kept warm for the next booth visit.
+        sharedStream = s;
+        sharedDeviceId = id as string | undefined;
+        setActiveDeviceId(sharedDeviceId);
         // Remembered in a ref too, so the camera restarts on the same device
         // after the page was hidden, without reading state during render.
-        deviceIdRef.current = id as string | undefined;
+        deviceIdRef.current = sharedDeviceId;
         setSettings(cameraSettings(track));
         logCameraSettings(track);
         // Now permission is granted — labels are populated.
@@ -141,7 +208,7 @@ export function useCamera(opts: UseCameraOptions = {}) {
         }
       }
     },
-    [facingMode, halt, enumerate]
+    [facingMode, enumerate]
   );
 
   const switchCamera = useCallback(async () => {

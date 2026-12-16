@@ -23,6 +23,30 @@ const CASES = [
   { template: "plain-cream", layout: "4x1" },
   { template: "polaroid", layout: "4x1" },
   { template: "cherry-blossom", layout: "4x1" },
+  // The v4 style pack's 22 (holiday + aesthetics): a baseline each, so the
+  // seasonal looks are pinned like the rest of the catalog.
+  { template: "candy-cane-booth", layout: "4x1" },
+  { template: "winter-plaid", layout: "4x1" },
+  { template: "snow-globe-night", layout: "4x1" },
+  { template: "gingerbread-cafe", layout: "4x1" },
+  { template: "mistletoe-sage", layout: "4x1" },
+  { template: "coquette-christmas", layout: "4x1" },
+  { template: "parol-night", layout: "4x1" },
+  { template: "new-year-glitter", layout: "4x1" },
+  { template: "harvest-gold", layout: "4x1" },
+  { template: "autumn-plaid", layout: "4x1" },
+  { template: "thankful-table", layout: "4x1" },
+  { template: "cozy-cider", layout: "4x1" },
+  { template: "frutiger-aqua", layout: "4x1" },
+  { template: "purikura-pop", layout: "4x1" },
+  { template: "matcha-latte", layout: "4x1" },
+  { template: "grunge-xerox", layout: "4x1" },
+  { template: "sunset-roll", layout: "4x1" },
+  { template: "cottage-daisy", layout: "4x1" },
+  { template: "dark-academia", layout: "4x1" },
+  { template: "ballet-satin", layout: "4x1" },
+  { template: "soda-fountain", layout: "4x1" },
+  { template: "y2k-disco", layout: "4x1" },
 ];
 
 const browser = await chromium.launch({ args: ["--no-sandbox"] });

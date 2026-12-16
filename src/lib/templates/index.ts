@@ -43,6 +43,47 @@ import scrapbook from "@/data/templates/scrapbook.json";
 import polaroidGrid from "@/data/templates/polaroid-grid.json";
 import bigTitleGrid from "@/data/templates/big-title-grid.json";
 import pastelRoundedSix from "@/data/templates/pastel-rounded-six.json";
+// v3 trend pack (Pinterest-informed: coquette bows, disposable camera,
+// light leak, lace, deco, opera, glacier, celestial, butterfly, circus,
+// throwback, airmail)
+import bowCoquette from "@/data/templates/bow-coquette.json";
+import laceLetter from "@/data/templates/lace-letter.json";
+import gummyBerry from "@/data/templates/gummy-berry.json";
+import lightLeak from "@/data/templates/light-leak.json";
+import disposableDate from "@/data/templates/disposable-date.json";
+import vampRose from "@/data/templates/vamp-rose.json";
+import poetPaper from "@/data/templates/poet-paper.json";
+import neoDeco from "@/data/templates/neo-deco.json";
+import operaRose from "@/data/templates/opera-rose.json";
+import glacierBlue from "@/data/templates/glacier-blue.json";
+import moonDust from "@/data/templates/moon-dust.json";
+import butterflyGarden from "@/data/templates/butterfly-garden.json";
+import circusStripe from "@/data/templates/circus-stripe.json";
+import throwbackToy from "@/data/templates/throwback-toy.json";
+import penPals from "@/data/templates/pen-pals.json";
+// v4 pack: holiday (Christmas, Thanksgiving, New Year) + more aesthetics
+import candyCaneBooth from "@/data/templates/candy-cane-booth.json";
+import winterPlaid from "@/data/templates/winter-plaid.json";
+import snowGlobeNight from "@/data/templates/snow-globe-night.json";
+import gingerbreadCafe from "@/data/templates/gingerbread-cafe.json";
+import mistletoeSage from "@/data/templates/mistletoe-sage.json";
+import coquetteChristmas from "@/data/templates/coquette-christmas.json";
+import parolNight from "@/data/templates/parol-night.json";
+import newYearGlitter from "@/data/templates/new-year-glitter.json";
+import harvestGold from "@/data/templates/harvest-gold.json";
+import autumnPlaid from "@/data/templates/autumn-plaid.json";
+import thankfulTable from "@/data/templates/thankful-table.json";
+import cozyCider from "@/data/templates/cozy-cider.json";
+import frutigerAqua from "@/data/templates/frutiger-aqua.json";
+import purikuraPop from "@/data/templates/purikura-pop.json";
+import matchaLatte from "@/data/templates/matcha-latte.json";
+import grungeXerox from "@/data/templates/grunge-xerox.json";
+import sunsetRoll from "@/data/templates/sunset-roll.json";
+import cottageDaisy from "@/data/templates/cottage-daisy.json";
+import darkAcademia from "@/data/templates/dark-academia.json";
+import balletSatin from "@/data/templates/ballet-satin.json";
+import sodaFountain from "@/data/templates/soda-fountain.json";
+import y2kDisco from "@/data/templates/y2k-disco.json";
 
 export const TEMPLATE_INDEX = indexData as unknown as TemplateIndex;
 
@@ -78,6 +119,45 @@ const RAW_TEMPLATES: TemplateFile[] = [
   polaroidGrid,
   bigTitleGrid,
   pastelRoundedSix,
+  // v3 trend pack
+  bowCoquette,
+  laceLetter,
+  gummyBerry,
+  lightLeak,
+  disposableDate,
+  vampRose,
+  poetPaper,
+  neoDeco,
+  operaRose,
+  glacierBlue,
+  moonDust,
+  butterflyGarden,
+  circusStripe,
+  throwbackToy,
+  penPals,
+  // v4 pack
+  candyCaneBooth,
+  winterPlaid,
+  snowGlobeNight,
+  gingerbreadCafe,
+  mistletoeSage,
+  coquetteChristmas,
+  parolNight,
+  newYearGlitter,
+  harvestGold,
+  autumnPlaid,
+  thankfulTable,
+  cozyCider,
+  frutigerAqua,
+  purikuraPop,
+  matchaLatte,
+  grungeXerox,
+  sunsetRoll,
+  cottageDaisy,
+  darkAcademia,
+  balletSatin,
+  sodaFountain,
+  y2kDisco,
 ] as unknown as TemplateFile[];
 
 // --- Validator ------------------------------------------------------------
@@ -113,6 +193,7 @@ export const FAMILIES: FamilyDef[] = [
   { id: "gallery", label: "Gallery", blurb: "paper, wide margins", photoGrade: "clean" },
   { id: "fresh", label: "Fresh", blurb: "mint and tomato", photoGrade: "clean" },
   { id: "scrapbook", label: "Scrapbook", blurb: "tape and stickers", photoGrade: "warm-film" },
+  { id: "holiday", label: "Holiday", blurb: "snow, plaid and harvest", photoGrade: "warm-film" },
 ];
 
 export const FAMILY_MAP: Record<Family, FamilyDef> = Object.fromEntries(
@@ -145,6 +226,7 @@ const VALID_CATEGORIES: Category[] = [
   "Frills",
   "Minimal",
   "Y2K",
+  "Holiday",
 ];
 const VALID_FAMILIES: Family[] = FAMILIES.map((f) => f.id);
 const VALID_GRADES: PhotoGrade[] = ["soft", "warm-film", "clean", "cool"];
@@ -289,6 +371,12 @@ export function getTemplate(id: string): TemplateFile {
   const t = TEMPLATE_MAP[id];
   if (!t) throw new Error(`Unknown template: ${id}`);
   return t;
+}
+
+// Dev-only: the catalog on window, so the render checks can drive every
+// template through the real renderer.
+if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+  (window as any).__sundayTemplates = TEMPLATES;
 }
 
 export function filterTemplates(filter: TemplateFilter): TemplateFile[] {

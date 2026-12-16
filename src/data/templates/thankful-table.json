@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "thankful-table",
+  "name": "Thankful Table",
+  "audience": "soft",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "thanksgiving",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#EBDCC3",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#6B3F25",
+        "scale": 1,
+        "opacity": 0.15
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFBF2",
+    "borderWidth": 12,
+    "cornerRadius": 8,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/turkey.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/pie-slice.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/corn.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 100,
+      "height": 100,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Grateful",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontSize": 70,
+      "color": "#5A3418",
+      "locked": false,
+      "visible": true,
+      "fontStyle": "italic"
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#8A6A48",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Kraft paper tone for the dinner-table photo."
+}

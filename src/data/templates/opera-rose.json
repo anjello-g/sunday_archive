@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "opera-rose",
+  "name": "Opera Rose",
+  "audience": "unisex",
+  "category": "Frills",
+  "family": "gallery",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "frills"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#5A1220",
+    "overlays": [
+      {
+        "type": "linear-gradient",
+        "stops": [
+          [
+            "#8A2A3C",
+            0
+          ],
+          [
+            "#2E0810",
+            1
+          ]
+        ],
+        "opacity": 0.2,
+        "angle": 90
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#F5E9D8",
+    "borderWidth": 10,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "frill-scallop-edge-top",
+      "type": "frill",
+      "asset": "frills/scallop-edge.svg",
+      "edge": "top",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/rose.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/rose.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1500,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 65,
+      "color": "#F5E9D8",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1668,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#D9A8A0",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "id": "new-year-glitter",
+  "name": "New Year Glitter",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "newyear",
+    "party"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "cool",
+  "background": {
+    "base": "#0B0B0F",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stars-night",
+        "color": "#F2D27A",
+        "scale": 1,
+        "opacity": 0.22
+      },
+      {
+        "type": "linear-gradient",
+        "angle": 180,
+        "stops": [
+          [
+            "#2B2412",
+            0
+          ],
+          [
+            "#0B0B0F",
+            1
+          ]
+        ],
+        "opacity": 0.6
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#F6E7B4",
+    "borderWidth": 6,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/disco-ball.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/lightning.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Cheers 2027",
+      "fontFamily": "Fraunces",
+      "fontWeight": 800,
+      "fontSize": 62,
+      "color": "#F2D27A",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#B89B55",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Black and gold countdown strip."
+}

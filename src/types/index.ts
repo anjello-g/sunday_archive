@@ -52,11 +52,12 @@ export type Category =
   | "Picnic"
   | "Frills"
   | "Minimal"
-  | "Y2K";
+  | "Y2K"
+  | "Holiday";
 
 // Six style families (redesign brief). Every built-in template carries one;
 // Select groups the style rolls by it.
-export type Family = "sky" | "soft" | "film" | "gallery" | "fresh" | "scrapbook";
+export type Family = "sky" | "soft" | "film" | "gallery" | "fresh" | "scrapbook" | "holiday";
 // A family's default look for the photos, the four grades of the brief:
 // soft (Soft), warm film (Scrapbook), clean (Gallery, Fresh), cool (Sky, Film).
 export type PhotoGrade = "soft" | "warm-film" | "clean" | "cool";

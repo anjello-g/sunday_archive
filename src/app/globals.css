@@ -592,11 +592,14 @@
 
   /* ---- Sheets: radius 28 ---- */
   .bottom-sheet {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 50;
+    /* The fixed layer is the wrapper (inset-0, items-end); the sheet itself
+       is a plain flex child of it, centred by mx-auto and capped at the
+       screen: a sheet taller than the phone (the shooting settings) scrolls
+       its body, never its header. */
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    max-height: min(92dvh, 780px);
     background: var(--c-paper);
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     box-shadow: 0 -8px 32px rgba(27, 26, 23, 0.24);
@@ -606,11 +609,22 @@
   .bottom-sheet::before {
     content: "";
     display: block;
+    flex: none;
     width: 48px;
     height: 4px;
     margin: 0 auto 12px;
     border-radius: var(--radius-pill);
     background: rgba(27, 26, 23, 0.18);
+  }
+  .sheet-head {
+    flex: none;
+  }
+  .sheet-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* ---- Text fields: radius 12, 2 px ink border, 48 px tall ---- */

@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "note": "Sticker catalog for the studio Elements panel. 'path' is relative to /public/assets. 'source' says where the artwork comes from.",
+  "categories": [
+    {
+      "id": "basics",
+      "label": "Basics",
+      "stickers": [
+        {
+          "id": "heart",
+          "path": "stickers/heart.svg",
+          "label": "Heart"
+        },
+        {
+          "id": "star",
+          "path": "stickers/star.svg",
+          "label": "Star"
+        },
+        {
+          "id": "sparkle",
+          "path": "stickers/sparkle.svg",
+          "label": "Sparkle"
+        },
+        {
+          "id": "bow",
+          "path": "stickers/bow.svg",
+          "label": "Bow"
+        },
+        {
+          "id": "cloud",
+          "path": "stickers/cloud.svg",
+          "label": "Cloud"
+        },
+        {
+          "id": "washi-tape",
+          "path": "stickers/washi-tape.svg",
+          "label": "Washi Tape"
+        },
+        {
+          "id": "film-tab",
+          "path": "stickers/film-tab.svg",
+          "label": "Film Tab"
+        },
+        {
+          "id": "ticket-stub",
+          "path": "stickers/ticket-stub.svg",
+          "label": "Ticket Stub"
+        },
+        {
+          "id": "text-badge",
+          "path": "stickers/text-badge.svg",
+          "label": "Text Badge"
+        },
+        {
+          "id": "lightning",
+          "path": "stickers/lightning.svg",
+          "label": "Lightning"
+        },
+        {
+          "id": "mini-polaroid",
+          "path": "stickers/mini-polaroid.svg",
+          "label": "Mini Polaroid"
+        },
+        {
+          "id": "disco-ball",
+          "path": "stickers/disco-ball.svg",
+          "label": "Disco Ball"
+        },
+        {
+          "id": "moon-star",
+          "path": "stickers/moon-star.svg",
+          "label": "Moon Star"
+        },
+        {
+          "id": "sun-smile",
+          "path": "stickers/sun-smile.svg",
+          "label": "Sun Smile"
+        }
+      ]
+    },
+    {
+      "id": "cute",
+      "label": "Cute",
+      "stickers": [
+        {
+          "id": "blossom",
+          "path": "stickers/blossom.svg",
+          "label": "Blossom"
+        },
+        {
+          "id": "cherry",
+          "path": "stickers/cherry.svg",
+          "label": "Cherry"
+        },
+        {
+          "id": "daisy",
+          "path": "stickers/daisy.svg",
+          "label": "Daisy"
+        },
+        {
+          "id": "rose",
+          "path": "stickers/rose.svg",
+          "label": "Rose"
+        },
+        {
+          "id": "butterfly",
+          "path": "stickers/butterfly.svg",
+          "label": "Butterfly"
+        },
+        {
+          "id": "strawberry",
+          "path": "stickers/strawberry.svg",
+          "label": "Strawberry"
+        },
+        {
+          "id": "tulip",
+          "path": "stickers/tulip.svg",
+          "label": "Tulip"
+        },
+        {
+          "id": "ribbon-red",
+          "path": "stickers/ribbon-red.svg",
+          "label": "Ribbon Red"
+        }
+      ]
+    },
+    {
+      "id": "christmas",
+      "label": "Christmas",
+      "stickers": [
+        {
+          "id": "xmas-tree",
+          "path": "stickers/xmas-tree.svg",
+          "label": "Xmas Tree"
+        },
+        {
+          "id": "ornament",
+          "path": "stickers/ornament.svg",
+          "label": "Ornament"
+        },
+        {
+          "id": "candy-cane",
+          "path": "stickers/candy-cane.svg",
+          "label": "Candy Cane"
+        },
+        {
+          "id": "gingerbread",
+          "path": "stickers/gingerbread.svg",
+          "label": "Gingerbread"
+        },
+        {
+          "id": "santa-hat",
+          "path": "stickers/santa-hat.svg",
+          "label": "Santa Hat"
+        },
+        {
+          "id": "snowflake",
+          "path": "stickers/snowflake.svg",
+          "label": "Snowflake"
+        },
+        {
+          "id": "holly",
+          "path": "stickers/holly.svg",
+          "label": "Holly"
+        },
+        {
+          "id": "stocking",
+          "path": "stickers/stocking.svg",
+          "label": "Stocking"
+        },
+        {
+          "id": "gift",
+          "path": "stickers/gift.svg",
+          "label": "Gift"
+        },
+        {
+          "id": "bell",
+          "path": "stickers/bell.svg",
+          "label": "Bell"
+        },
+        {
+          "id": "mitten",
+          "path": "stickers/mitten.svg",
+          "label": "Mitten"
+        },
+        {
+          "id": "snowman",
+          "path": "stickers/snowman.svg",
+          "label": "Snowman"
+        },
+        {
+          "id": "wreath",
+          "path": "stickers/wreath.svg",
+          "label": "Wreath"
+        },
+        {
+          "id": "parol",
+          "path": "stickers/parol.svg",
+          "label": "Parol"
+        }
+      ]
+    },
+    {
+      "id": "thanksgiving",
+      "label": "Thanksgiving",
+      "stickers": [
+        {
+          "id": "maple-leaf",
+          "path": "stickers/maple-leaf.svg",
+          "label": "Maple Leaf"
+        },
+        {
+          "id": "pumpkin",
+          "path": "stickers/pumpkin.svg",
+          "label": "Pumpkin"
+        },
+        {
+          "id": "acorn",
+          "path": "stickers/acorn.svg",
+          "label": "Acorn"
+        },
+        {
+          "id": "pie-slice",
+          "path": "stickers/pie-slice.svg",
+          "label": "Pie Slice"
+        },
+        {
+          "id": "turkey",
+          "path": "stickers/turkey.svg",
+          "label": "Turkey"
+        },
+        {
+          "id": "corn",
+          "path": "stickers/corn.svg",
+          "label": "Corn"
+        },
+        {
+          "id": "sunflower",
+          "path": "stickers/sunflower.svg",
+          "label": "Sunflower"
+        },
+        {
+          "id": "wheat",
+          "path": "stickers/wheat.svg",
+          "label": "Wheat"
+        },
+        {
+          "id": "cocoa-mug",
+          "path": "stickers/cocoa-mug.svg",
+          "label": "Cocoa Mug"
+        }
+      ]
+    }
+  ]
+}

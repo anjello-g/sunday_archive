@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "throwback-toy",
+  "name": "Throwback Kid",
+  "audience": "unisex",
+  "category": "Cute",
+  "family": "scrapbook",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "warm-film",
+  "background": {
+    "base": "#F2C94C",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "polka-dots",
+        "color": "#E14B3B",
+        "scale": 1,
+        "opacity": 0.1,
+        "secondaryColor": "#F2C94C"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 8,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/star.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -14,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/ticket-stub.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/washi-tape.svg",
+      "anchor": "tc",
+      "margin": 36,
+      "width": 140,
+      "height": 60,
+      "rotation": 0,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1500,
+      "width": 528,
+      "height": 80,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontSize": 60,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1668,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Gaegu",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#6B5B4C",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

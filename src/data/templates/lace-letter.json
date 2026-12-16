@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "lace-letter",
+  "name": "Lace Letter",
+  "audience": "soft",
+  "category": "Frills",
+  "family": "soft",
+  "isNew": true,
+  "tags": [
+    "soft",
+    "frills"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#FBF6EE",
+    "overlays": []
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "frill-lace-lines-top",
+      "type": "frill",
+      "asset": "frills/lace-lines.svg",
+      "edge": "top",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-lace-lines-bottom",
+      "type": "frill",
+      "asset": "frills/lace-lines.svg",
+      "edge": "bottom",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "frill-pearl-dots-sides",
+      "type": "frill",
+      "asset": "frills/pearl-dots.svg",
+      "edge": "sides",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/daisy.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/daisy.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1530,
+      "width": 528,
+      "height": 50,
+      "align": "center",
+      "text": "SUNDAY ARCHIVE",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 36,
+      "color": "#6B5B4C",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.18
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1668,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "Fraunces",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#6B5B4C",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0,
+      "fontStyle": "italic"
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

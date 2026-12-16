@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "y2k-disco",
+  "name": "Y2K Disco",
+  "audience": "unisex",
+  "category": "Y2K",
+  "family": "sky",
+  "isNew": true,
+  "tags": [
+    "y2k",
+    "disco",
+    "neon"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "cool",
+  "background": {
+    "base": "#1A1038",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "neon-grid",
+        "color": "#7DF9FF",
+        "scale": 1,
+        "opacity": 0.2
+      },
+      {
+        "type": "radial-gradient",
+        "at": [
+          0.5,
+          1.0
+        ],
+        "color": "#FF4FD8",
+        "radius": 0.7,
+        "opacity": 0.25
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#E8E8FF",
+    "borderWidth": 8,
+    "cornerRadius": 10,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/disco-ball.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/lightning.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "DISCO",
+      "fontFamily": "Instrument Sans",
+      "fontWeight": 800,
+      "fontSize": 64,
+      "color": "#FFFFFF",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.2
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#9FB4FF",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Neon grid and a mirror ball."
+}

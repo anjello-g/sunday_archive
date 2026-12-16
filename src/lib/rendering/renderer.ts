@@ -49,6 +49,7 @@ const FAMILY_RADIUS: Record<Family, number> = {
   gallery: 6,
   fresh: 20,
   scrapbook: 6,
+  holiday: 12,
 };
 
 // The single renderer entry point. Both the studio preview and the export
@@ -106,7 +107,7 @@ export function renderStrip(
   }
 
   if (drawBg) {
-    drawBackground(ctx, bgBase, bgOverlays, targetW * scale, targetH * scale);
+    drawBackground(ctx, bgBase, bgOverlays, targetW * scale, targetH * scale, scale);
   }
 
   // Photo slots come from layouts.v2.json. v2 slots are positional (no id
@@ -188,13 +189,13 @@ export function renderStrip(
 
   // --- Material passes (applied after all elements are drawn) ---
   // Paper grain: 4% opacity noise, multiply blend.
-  if (drawBg) drawPaperGrain(ctx, targetW * scale, targetH * scale);
+  if (drawBg) drawPaperGrain(ctx, targetW * scale, targetH * scale, scale);
   // Rounded strip corners in the family's radius — physical card feel. Only
   // on the opaque strip: a transparent export keeps its straight edges, and
   // the safe-margin guide needs the full rect.
   const familyRadius = FAMILY_RADIUS[familyOf(template)];
   if (!drawGuide && drawBg && familyRadius > 0) {
-    drawStripCorners(ctx, targetW * scale, targetH * scale, familyRadius * scale);
+    drawStripCorners(ctx, targetW * scale, targetH * scale, familyRadius * scale, scale);
   }
 
   if (drawGuide) drawSafeMarginGuide(ctx, targetW, targetH, scale);

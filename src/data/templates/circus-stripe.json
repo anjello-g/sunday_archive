@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "circus-stripe",
+  "name": "Circus Stripe",
+  "audience": "unisex",
+  "category": "Y2K",
+  "family": "fresh",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "y2k"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#F7F1E4",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stripes",
+        "color": "#E14B3B",
+        "scale": 1,
+        "opacity": 0.15,
+        "secondaryColor": "#F7F1E4"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#1B1A17",
+    "borderWidth": 6,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/star.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -12,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/star.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 12,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/ticket-stub.svg",
+      "anchor": "tc",
+      "margin": 36,
+      "width": 130,
+      "height": 90,
+      "rotation": 0,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1558,
+      "width": 528,
+      "height": 55,
+      "align": "center",
+      "text": "SUNDAY ARCHIVE",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 42,
+      "color": "#1B1A17",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.18
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1652,
+      "width": 528,
+      "height": 31,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 24,
+      "color": "#E14B3B",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.14
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs>
+    <linearGradient id="bflyWing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2B8D0"/>
+      <stop offset="100%" stop-color="#D06E8A"/>
+    </linearGradient>
+    <linearGradient id="bflyWingLow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7CFDD"/>
+      <stop offset="100%" stop-color="#E88AA3"/>
+    </linearGradient>
+    <filter id="bflyShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0.5" stdDeviation="0.4" flood-color="#2B2724" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <!-- Die-cut white outline -->
+  <g fill="none" stroke="#FFFDF9" stroke-width="1.2" stroke-linejoin="round" filter="url(#bflyShadow)">
+    <path d="M11.2 11.6 C8.5 8.2 5 5.6 2.8 7.2 C1 8.6 3.2 12 6.4 12.8 C8.2 13.2 10 12.8 11.2 11.6 Z"/>
+    <path d="M12.8 11.6 C15.5 8.2 19 5.6 21.2 7.2 C23 8.6 20.8 12 17.6 12.8 C15.8 13.2 14 12.8 12.8 11.6 Z"/>
+    <path d="M11.2 13.2 C9.6 15.4 7 17.6 5.2 18.8 C3.6 20 4.4 21.8 6.8 21 C9 20.2 10.6 17.2 11.4 15 Z"/>
+    <path d="M12.8 13.2 C14.4 15.4 17 17.6 18.8 18.8 C20.4 20 19.6 21.8 17.2 21 C15 20.2 13.4 17.2 12.6 15 Z"/>
+    <ellipse cx="12" cy="12.2" rx="1.5" ry="3.4"/>
+  </g>
+  <!-- Main wings -->
+  <g stroke="#C15B77" stroke-width="0.3">
+    <path d="M11.2 11.6 C8.5 8.2 5 5.6 2.8 7.2 C1 8.6 3.2 12 6.4 12.8 C8.2 13.2 10 12.8 11.2 11.6 Z" fill="url(#bflyWing)"/>
+    <path d="M12.8 11.6 C15.5 8.2 19 5.6 21.2 7.2 C23 8.6 20.8 12 17.6 12.8 C15.8 13.2 14 12.8 12.8 11.6 Z" fill="url(#bflyWing)"/>
+    <path d="M11.2 13.2 C9.6 15.4 7 17.6 5.2 18.8 C3.6 20 4.4 21.8 6.8 21 C9 20.2 10.6 17.2 11.4 15 Z" fill="url(#bflyWingLow)"/>
+    <path d="M12.8 13.2 C14.4 15.4 17 17.6 18.8 18.8 C20.4 20 19.6 21.8 17.2 21 C15 20.2 13.4 17.2 12.6 15 Z" fill="url(#bflyWingLow)"/>
+  </g>
+  <!-- Wing highlights -->
+  <circle cx="5.6" cy="9.6" r="0.9" fill="#FFFDF9" opacity="0.65"/>
+  <circle cx="18.4" cy="9.6" r="0.9" fill="#FFFDF9" opacity="0.65"/>
+  <circle cx="7.4" cy="18.6" r="0.5" fill="#FFFDF9" opacity="0.55"/>
+  <circle cx="16.6" cy="18.6" r="0.5" fill="#FFFDF9" opacity="0.55"/>
+  <!-- Body and antennae -->
+  <ellipse cx="12" cy="12.2" rx="1.4" ry="3.2" fill="#8A4E60" stroke="#FFFDF9" stroke-width="0.5"/>
+  <path d="M11.2 9.4 C10.6 8.2 9.8 7.4 8.9 6.9 M12.8 9.4 C13.4 8.2 14.2 7.4 15.1 6.9" fill="none" stroke="#8A4E60" stroke-width="0.5" stroke-linecap="round"/>
+  <circle cx="8.8" cy="6.7" r="0.4" fill="#8A4E60"/>
+  <circle cx="15.2" cy="6.7" r="0.4" fill="#8A4E60"/>
+</svg>

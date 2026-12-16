@@ -313,8 +313,8 @@ export default function SettingsPage() {
                 device unless you share them.
               </p>
               <p className="mt-2 text-xs text-ink-soft">
-                Built per the asset pack: 6 layouts × 3 shapes, 20 templates, one Canvas 2D renderer
-                for preview and export.
+                Built per the asset pack: 6 layouts × 3 shapes, 67 templates in seven families, one
+                Canvas 2D renderer for preview and export.
               </p>
             </div>
             <div>
@@ -327,6 +327,36 @@ export default function SettingsPage() {
                 </li>
                 <li>Open Sunday Archive from the Home Screen icon. It launches full-screen and works offline.</li>
               </ol>
+            </div>
+            <div className="md:col-span-2">
+              <h2 className="t-stamp mb-2 text-ink-soft">Credits</h2>
+              <ul className="space-y-1 text-xs text-ink-soft">
+                <li>
+                  <span className="font-semibold text-ink">Fonts</span> — Fraunces, Instrument
+                  Sans, Gaegu and DM Mono, each under the SIL Open Font License 1.1, self-hosted
+                  via Fontsource.
+                </li>
+                <li>
+                  <span className="font-semibold text-ink">GIF encoder</span> — gifenc by Matt
+                  DesLauriers, MIT (vendored, unmodified).
+                </li>
+                <li>
+                  <span className="font-semibold text-ink">Stickers, frills and patterns</span> —
+                  45 stickers, 6 frills and all pattern tiles are original vector drawings made for
+                  Sunday Archive. No third-party artwork is bundled, so nothing here needs an
+                  outside credit.
+                </li>
+                <li>
+                  <span className="font-semibold text-ink">Templates</span> — 67 template designs
+                  original to this project, in seven families.
+                </li>
+                <li>
+                  Full license texts and sources live in the repo:{" "}
+                  <span className="font-mono">docs/LICENSES.md</span>,{" "}
+                  <span className="font-mono">docs/ATTRIBUTIONS.md</span> and{" "}
+                  <span className="font-mono">docs/STICKER_SOURCES.md</span>.
+                </li>
+              </ul>
             </div>
           </section>
         </div>

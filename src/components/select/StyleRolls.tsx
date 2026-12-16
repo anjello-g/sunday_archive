@@ -4,11 +4,24 @@
 // scroll, 'New' badges."). One row per family; each row scrolls sideways.
 // Every roll is the renderer's output for that template in the chosen layout,
 // filled with the sample portraits, and is sized from its own canvas.
+//
+// Above the rolls, the occasion chips from the style plan: All, Everyday,
+// Holidays. Nothing is ever hidden by the seasons either — the Holiday roll
+// is only reordered to the front in its season (November 1 to January 6), and
+// inside it the season's occasion (Christmas and New Year from December 1,
+// Thanksgiving from October 20) leads.
 
-import { useEffect, useMemo, useRef, type CSSProperties, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { useStripCanvas } from "./useStripCanvas";
 import { templatesByFamily } from "@/lib/templates";
+import { filterByOccasion, orderFamilies, orderTemplates, type OccasionFilter } from "@/lib/templates/seasons";
 import type { LayoutId, ShapeId, TemplateFile } from "@/types";
+
+const CHIPS: Array<{ id: OccasionFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "everyday", label: "Everyday" },
+  { id: "holidays", label: "Holidays" },
+];
 
 interface StyleRollsProps {
   layoutId: LayoutId;
@@ -20,7 +33,17 @@ interface StyleRollsProps {
 }
 
 export function StyleRolls({ layoutId, shapeId, selectedId, onSelect, label = "Style rolls" }: StyleRollsProps) {
-  const groups = useMemo(() => templatesByFamily(), []);
+  const [occasion, setOccasion] = useState<OccasionFilter>("all");
+  const now = useMemo(() => new Date(), []);
+  const groups = useMemo(() => {
+    const byFamily = templatesByFamily();
+    return orderFamilies(byFamily, now)
+      .map((group) => ({
+        ...group,
+        templates: orderTemplates(filterByOccasion(group.templates, occasion), now),
+      }))
+      .filter((group) => group.templates.length > 0);
+  }, [occasion, now]);
   // Bring the selected roll into view once, on first paint — WITHOUT moving the
   // page: only the roll's own row scrolls sideways and, on the tall scrollable
   // wall (iPad landscape), the wall itself scrolls. scrollIntoView would drag
@@ -49,6 +72,19 @@ export function StyleRolls({ layoutId, shapeId, selectedId, onSelect, label = "S
 
   return (
     <section aria-label={label} className="roll-panel min-w-0">
+      <div className="mb-3 flex gap-2" role="group" aria-label="Occasion filter">
+        {CHIPS.map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            aria-pressed={occasion === chip.id}
+            onClick={() => setOccasion(chip.id)}
+            className="chip"
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
       <ul className="flex flex-col gap-4">
         {groups.map((group) => {
           const headingId = `rolls-${group.family.id}`;

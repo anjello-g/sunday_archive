@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "id": "pen-pals",
+  "name": "Air Mail",
+  "audience": "unisex",
+  "category": "Minimal",
+  "family": "scrapbook",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "minimal"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#FBF8F2",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stripes",
+        "color": "#E14B3B",
+        "scale": 1,
+        "opacity": 0.09,
+        "secondaryColor": "#FBF8F2",
+        "rotation": 45
+      },
+      {
+        "type": "pattern",
+        "pattern": "stripes",
+        "color": "#2B5FA8",
+        "scale": 1,
+        "opacity": 0.09,
+        "secondaryColor": "#FBF8F2",
+        "rotation": -45
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#2B5FA8",
+    "borderWidth": 8,
+    "cornerRadius": 4,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/washi-tape.svg",
+      "anchor": "tc",
+      "margin": 36,
+      "width": 140,
+      "height": 60,
+      "rotation": 0,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/ticket-stub.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1558,
+      "width": 528,
+      "height": 55,
+      "align": "center",
+      "text": "SUNDAY ARCHIVE",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 42,
+      "color": "#2B5FA8",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.18
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1652,
+      "width": 528,
+      "height": 31,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 24,
+      "color": "#E14B3B",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.14
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

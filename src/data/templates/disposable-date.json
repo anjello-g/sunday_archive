@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "disposable-date",
+  "name": "Disposable Flash",
+  "audience": "unisex",
+  "category": "Film",
+  "family": "film",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "film"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "warm-film",
+  "background": {
+    "base": "#DCD6CC",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "paper-grain",
+        "color": "#8A8272",
+        "scale": 1,
+        "opacity": 0.12,
+        "secondaryColor": "#DCD6CC"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FBF8F1",
+    "borderWidth": 14,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/film-tab.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 0,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/star.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1558,
+      "width": 528,
+      "height": 55,
+      "align": "center",
+      "text": "SUNDAY ARCHIVE",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 42,
+      "color": "#2A2A28",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0.14
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1652,
+      "width": 528,
+      "height": 31,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#F08C2E",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

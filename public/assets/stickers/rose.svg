@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512">
+  <defs>
+    <radialGradient id="roseGrad" cx="0.4" cy="0.35" r="0.9">
+      <stop offset="0%" stop-color="#D06E8A"/>
+      <stop offset="100%" stop-color="#A32B47"/>
+    </radialGradient>
+    <filter id="roseShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="0.5" stdDeviation="0.4" flood-color="#2B2724" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <!-- Die-cut white outline: bloom + leaves -->
+  <g fill="none" stroke="#FFFDF9" stroke-width="1.2" stroke-linejoin="round" filter="url(#roseShadow)">
+    <circle cx="12" cy="9.6" r="6.2"/>
+    <path d="M6.2 15.8 C3.8 16 2.2 17.9 2.4 19.8 C4.6 20.1 6.5 18.6 6.9 16.7 Z"/>
+    <path d="M17.8 15.8 C20.2 16 21.8 17.9 21.6 19.8 C19.4 20.1 17.5 18.6 17.1 16.7 Z"/>
+  </g>
+  <!-- Leaves -->
+  <path d="M6.2 15.8 C3.8 16 2.2 17.9 2.4 19.8 C4.6 20.1 6.5 18.6 6.9 16.7 Z" fill="#4E7A52" stroke="#3D5F40" stroke-width="0.3"/>
+  <path d="M17.8 15.8 C20.2 16 21.8 17.9 21.6 19.8 C19.4 20.1 17.5 18.6 17.1 16.7 Z" fill="#4E7A52" stroke="#3D5F40" stroke-width="0.3"/>
+  <path d="M4.4 18.9 C5.2 18.1 5.8 17.5 6.5 17 M19.6 18.9 C18.8 18.1 18.2 17.5 17.5 17" stroke="#6FA97A" stroke-width="0.4" fill="none" stroke-linecap="round"/>
+  <!-- Bloom -->
+  <circle cx="12" cy="9.6" r="6.2" fill="url(#roseGrad)" stroke="#8E2740" stroke-width="0.4"/>
+  <!-- Petal rings -->
+  <path d="M12 5.2 C14.9 5.2 17.2 7.3 17.2 9.8 C17.2 12.2 14.9 14.2 12 14.2 C9.1 14.2 6.8 12.2 6.8 9.8 C6.8 8.6 7.3 7.5 8.2 6.7" fill="none" stroke="#E88AA3" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>
+  <path d="M12 7 C13.6 7 14.8 8.1 14.8 9.6 C14.8 11.1 13.6 12.2 12 12.2 C10.4 12.2 9.2 11.1 9.2 9.6 C9.2 8.9 9.5 8.3 9.9 7.8" fill="none" stroke="#F2A9BC" stroke-width="1" stroke-linecap="round"/>
+  <path d="M12 8.6 C12.9 8.6 13.5 9.1 13.5 9.7 C13.5 10.3 12.9 10.8 12 10.8 C11.1 10.8 10.5 10.3 10.5 9.7" fill="none" stroke="#F7CFDD" stroke-width="0.9" stroke-linecap="round"/>
+</svg>

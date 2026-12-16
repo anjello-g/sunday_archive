@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "winter-plaid",
+  "name": "Winter Plaid",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "christmas",
+    "cozy"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "warm-film",
+  "background": {
+    "base": "#1F4D3A",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "plaid",
+        "color": "#C1272D",
+        "scale": 1,
+        "opacity": 0.22,
+        "secondaryColor": "#1F4D3A"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFF8EC",
+    "borderWidth": 10,
+    "cornerRadius": 6,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/holly.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 120,
+      "height": 120,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/gift.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/bell.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Cozy Season",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 64,
+      "color": "#FFF1D6",
+      "locked": false,
+      "visible": true,
+      "fontStyle": "italic"
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#E9C98A",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Forest green plaid with red check; cream print border."
+}

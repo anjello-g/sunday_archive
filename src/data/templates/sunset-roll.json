@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "id": "sunset-roll",
+  "name": "Sunset Roll",
+  "audience": "unisex",
+  "category": "Film",
+  "family": "scrapbook",
+  "isNew": true,
+  "tags": [
+    "film",
+    "sunset",
+    "warm"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "warm-film",
+  "background": {
+    "base": "#F6A56A",
+    "overlays": [
+      {
+        "type": "linear-gradient",
+        "angle": 180,
+        "stops": [
+          [
+            "#FFD59E",
+            0
+          ],
+          [
+            "#E4577A",
+            1
+          ]
+        ],
+        "opacity": 0.65
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFF7EA",
+    "borderWidth": 10,
+    "cornerRadius": 4,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/sun-smile.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/mini-polaroid.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/moon-star.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Golden Hour",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 66,
+      "color": "#4A1A2A",
+      "locked": false,
+      "visible": true,
+      "fontStyle": "italic"
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#6B2D3A",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Peach to rose sunset."
+}

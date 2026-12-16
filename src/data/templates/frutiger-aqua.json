@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "id": "frutiger-aqua",
+  "name": "Frutiger Aqua",
+  "audience": "unisex",
+  "category": "Y2K",
+  "family": "sky",
+  "isNew": true,
+  "tags": [
+    "y2k",
+    "aqua",
+    "glossy"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "cool",
+  "background": {
+    "base": "#BDEBFF",
+    "overlays": [
+      {
+        "type": "linear-gradient",
+        "angle": 160,
+        "stops": [
+          [
+            "#E6F8FF",
+            0
+          ],
+          [
+            "#7FD3F7",
+            1
+          ]
+        ],
+        "opacity": 0.6
+      },
+      {
+        "type": "radial-gradient",
+        "at": [
+          0.2,
+          0.1
+        ],
+        "color": "#FFFFFF",
+        "radius": 0.6,
+        "opacity": 0.35
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 10,
+    "cornerRadius": 24,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/cloud.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 125,
+      "height": 125,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/sun-smile.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Aqua Days",
+      "fontFamily": "Instrument Sans",
+      "fontWeight": 800,
+      "fontSize": 60,
+      "color": "#0A5F8F",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#1F6F9C",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Early-2000s glossy aqua and clouds."
+}

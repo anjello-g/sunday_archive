@@ -465,6 +465,7 @@ export default function StudioPage() {
               type="button"
               className="dock-btn"
               aria-pressed={active}
+              aria-label={tool.label}
               onClick={() => setActiveTool(active ? null : tool.id)}
             >
               <Icon size={20} strokeWidth={1.75} aria-hidden />

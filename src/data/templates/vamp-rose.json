@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "id": "vamp-rose",
+  "name": "Vamp Rose",
+  "audience": "unisex",
+  "category": "Film",
+  "family": "film",
+  "isNew": true,
+  "tags": [
+    "unisex",
+    "film"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "cool",
+  "background": {
+    "base": "#17100F",
+    "overlays": [
+      {
+        "type": "radial-gradient",
+        "at": [
+          0.5,
+          1.0
+        ],
+        "color": "#5C0F1E",
+        "radius": 0.7,
+        "opacity": 0.2
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#F2DCD9",
+    "borderWidth": 8,
+    "cornerRadius": 0,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/rose.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/rose.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -4,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1500,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Sunday Archive",
+      "fontFamily": "Fraunces",
+      "fontWeight": 700,
+      "fontSize": 65,
+      "color": "#F2DCD9",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1668,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#C99A94",
+      "locked": false,
+      "visible": true,
+      "letterSpacing": 0
+    }
+  ],
+  "note": "Slots are derived from layouts.json (layout id + shape). Caption y/height shown for 4x1; recompute from layouts.json captionArea for other layouts."
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "candy-cane-booth",
+  "name": "Candy Cane Booth",
+  "audience": "soft",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "christmas",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#FFF4EC",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stripes",
+        "color": "#E63946",
+        "scale": 1,
+        "opacity": 0.16,
+        "secondaryColor": "#FFF4EC"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-1",
+      "type": "sticker",
+      "asset": "stickers/candy-cane.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 120,
+      "height": 120,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-2",
+      "type": "sticker",
+      "asset": "stickers/ornament.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 100,
+      "height": 100,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-3",
+      "type": "sticker",
+      "asset": "stickers/snowflake.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Merry & Bright",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontSize": 62,
+      "color": "#B3202E",
+      "locked": false,
+      "visible": true,
+      "fontStyle": "italic"
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#A04A52",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Red-and-cream peppermint stripe, soft white frames."
+}

@@ -17,7 +17,7 @@ The OFL allows free use, modification and redistribution with attribution. See e
 
 ## Stickers
 
-The 12 sticker SVGs in `public/assets/stickers/` (blossom, bow, cherry, cloud, daisy, film-tab, heart, sparkle, star, text-badge, ticket-stub, washi-tape) are original geometric drawings produced for this asset pack and use only the palette in `public/assets/tokens/tokens.css`.
+The 45 sticker SVGs in `public/assets/stickers/` are original geometric drawings produced for this project (the first 14 — blossom, bow, butterfly, cherry, cloud, daisy, film-tab, heart, rose, sparkle, star, text-badge, ticket-stub, washi-tape — and the 31 of the v4 style pack: acorn, bell, candy-cane, cocoa-mug, corn, disco-ball, gift, gingerbread, holly, lightning, maple-leaf, mini-polaroid, mitten, moon-star, ornament, parol, pie-slice, pumpkin, ribbon-red, santa-hat, snowflake, snowman, stocking, strawberry, sun-smile, sunflower, tulip, turkey, wheat, wreath, xmas-tree). They use only the project palette and no third-party artwork, so they need no credit. If you add art from outside sources, list it in `docs/ATTRIBUTIONS.md` (see `docs/STICKER_SOURCES.md` for vetted source links and licenses).
 
 ## Patterns
 
@@ -29,7 +29,7 @@ The frill SVGs in `public/assets/frills/` (scallop-edge, pearl-dots, lace-lines,
 
 ## Templates
 
-The 30 template JSON files in `public/assets/templates/` (mirrored in `src/data/templates/`, which the app imports) are original to this asset pack. They are grouped in six families: Sky, Soft, Film, Gallery, Fresh and Scrapbook.
+The 67 template JSON files in `src/data/templates/` (which the app imports) are original to this project. They are grouped in seven families: Sky, Soft, Film, Gallery, Fresh, Scrapbook and Holiday (the seasonal family of the v4 style pack: Christmas, Thanksgiving and New Year).
 
 ## Sample photos
 
