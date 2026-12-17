@@ -14,9 +14,8 @@ import { ServiceWorkerRegister } from "@/components/ui/ServiceWorkerRegister";
 import { KioskController } from "@/lib/session/kiosk";
 
 export const metadata: Metadata = {
-  title: "Sunday Archive — four cuts, one little memory",
-  description:
-    "Sunday Archive is an iPad-first Korean four-cut photobooth studio that runs local-first in the browser. Photos stay on your device.",
+  title: "Sunday Archive — Your on-the-go photobooth",
+  description: "Built with ❤️. Your photos stay on your device unless you choose to share them.",
   applicationName: "Sunday Archive",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

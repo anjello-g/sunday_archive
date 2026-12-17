@@ -1,7 +1,7 @@
 {
   "name": "Sunday Archive",
   "short_name": "Sunday",
-  "description": "four cuts, one little memory",
+  "description": "Your on-the-go photobooth, built with ❤️.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

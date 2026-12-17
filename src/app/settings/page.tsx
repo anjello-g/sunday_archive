@@ -213,6 +213,7 @@ export default function SettingsPage() {
               >
                 Off
               </Option>
+            </SettingRow>
             <SettingRow
               title="Event mode"
               hint="Resets after 60 s idle; Projects and Settings hide behind a long-press on the wordmark."
@@ -233,7 +234,6 @@ export default function SettingsPage() {
               >
                 Off
               </Option>
-            </SettingRow>
             </SettingRow>
           </section>
 
