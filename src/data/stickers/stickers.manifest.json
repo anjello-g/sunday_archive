@@ -250,6 +250,89 @@
           "label": "Cocoa Mug"
         }
       ]
+    },
+    {
+      "id": "valentine",
+      "label": "Valentine",
+      "stickers": [
+        {
+          "id": "heart-red",
+          "path": "stickers/heart-red.svg",
+          "label": "Red Heart"
+        },
+        {
+          "id": "love-envelope",
+          "path": "stickers/love-envelope.svg",
+          "label": "Love Envelope"
+        },
+        {
+          "id": "bow",
+          "path": "stickers/bow.svg",
+          "label": "Bow"
+        },
+        {
+          "id": "tulip",
+          "path": "stickers/tulip.svg",
+          "label": "Tulip"
+        },
+        {
+          "id": "ribbon-red",
+          "path": "stickers/ribbon-red.svg",
+          "label": "Ribbon Red"
+        }
+      ]
+    },
+    {
+      "id": "lunar-new-year",
+      "label": "Lunar New Year",
+      "stickers": [
+        {
+          "id": "lantern-red",
+          "path": "stickers/lantern-red.svg",
+          "label": "Lantern"
+        },
+        {
+          "id": "gold-coin",
+          "path": "stickers/gold-coin.svg",
+          "label": "Gold Coin"
+        },
+        {
+          "id": "moon-star",
+          "path": "stickers/moon-star.svg",
+          "label": "Moon Star"
+        },
+        {
+          "id": "blossom",
+          "path": "stickers/blossom.svg",
+          "label": "Blossom"
+        }
+      ]
+    },
+    {
+      "id": "halloween",
+      "label": "Halloween",
+      "stickers": [
+        {
+          "id": "ghost",
+          "path": "stickers/ghost.svg",
+          "label": "Ghost"
+        },
+        {
+          "id": "bat",
+          "path": "stickers/bat.svg",
+          "label": "Bat"
+        },
+        {
+          "id": "witch-hat",
+          "path": "stickers/witch-hat.svg",
+          "label": "Witch Hat"
+        },
+        {
+          "id": "pumpkin",
+          "path": "stickers/pumpkin.svg",
+          "label": "Pumpkin"
+        }
+      ]
     }
   ]
 }

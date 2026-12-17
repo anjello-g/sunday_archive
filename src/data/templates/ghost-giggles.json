@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "ghost-giggles",
+  "name": "Ghost Giggles",
+  "audience": "soft",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "halloween",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#EFE9F7",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#B9A7E0",
+        "scale": 1,
+        "opacity": 0.15,
+        "secondaryColor": "#EFE9F7"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-ghost",
+      "type": "sticker",
+      "asset": "stickers/ghost.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 125,
+      "height": 125,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-sparkle",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-bat",
+      "type": "sticker",
+      "asset": "stickers/bat.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 80,
+      "height": 80,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Boo!",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontStyle": null,
+      "fontSize": 70,
+      "color": "#4A3B6B",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Friendly lilac ghost: the cute end of Halloween."
+}

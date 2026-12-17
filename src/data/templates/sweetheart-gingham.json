@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "sweetheart-gingham",
+  "name": "Sweetheart Gingham",
+  "audience": "soft",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "valentine",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "warm-film",
+  "background": {
+    "base": "#F8C9D4",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "gingham",
+        "color": "#E75480",
+        "scale": 1,
+        "opacity": 0.2,
+        "secondaryColor": "#F8C9D4"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-tulip",
+      "type": "sticker",
+      "asset": "stickers/tulip.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": 7,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-strawberry",
+      "type": "sticker",
+      "asset": "stickers/strawberry.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-heart-red",
+      "type": "sticker",
+      "asset": "stickers/heart-red.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Sweet On You",
+      "fontFamily": "Gaegu",
+      "fontWeight": 700,
+      "fontStyle": null,
+      "fontSize": 62,
+      "color": "#B3202E",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Pink gingham picnic energy with tulips and strawberries."
+}

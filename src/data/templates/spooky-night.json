@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "spooky-night",
+  "name": "Spooky Night",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "halloween",
+    "night"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "cool",
+  "background": {
+    "base": "#2E2440",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stars-night",
+        "color": "#F4C542",
+        "scale": 1,
+        "opacity": 0.22,
+        "secondaryColor": "#2E2440"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#1B1B26",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-ghost",
+      "type": "sticker",
+      "asset": "stickers/ghost.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 120,
+      "height": 120,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-bat",
+      "type": "sticker",
+      "asset": "stickers/bat.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-moon-star",
+      "type": "sticker",
+      "asset": "stickers/moon-star.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 100,
+      "height": 100,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Spooky Season",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontStyle": "italic",
+      "fontSize": 62,
+      "color": "#F2E9C9",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Midnight purple, gold stars, a ghost and a bat."
+}

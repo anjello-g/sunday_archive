@@ -26,6 +26,10 @@ export interface Prefs {
   lastTemplateId?: string;
   // Backdrop colour picked in Select / Capture.
   backdrop?: BackdropId;
+  // Laptop sync (Windows receiver on the same Wi-Fi). Off by default.
+  localSyncEnabled: boolean;
+  localSyncUrl: string; // receiver origin, https://<ip>:8765
+  localSyncKey: string; // access key shown by the receiver
 }
 
 export function getPref<K extends keyof Prefs>(key: K, fallback: Prefs[K]): Prefs[K] {

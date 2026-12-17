@@ -44,6 +44,20 @@ const SHOT_OPTIONS = [1, 2, 3, 4, 6, 8];
 const COUNTDOWN_OPTIONS = [3, 5, 10, 0];
 const PAUSE_OPTIONS = [1, 3, 5, 10];
 
+// Pose prompts for the countdown chip (style plan research: the poses people
+// actually pull in four-cut booths). One per countdown, rotating with the
+// shots already taken.
+const POSES = [
+  "finger heart",
+  "peace sign",
+  "cheek rest",
+  "side hug",
+  "double V-sign",
+  "big smile",
+  "jump shot",
+  "jaw drop",
+];
+
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -113,6 +127,9 @@ export default function CapturePage() {
   const flashRef = useRef<HTMLDivElement | null>(null);
   const [phase, setPhase] = useState<"idle" | "counting" | "shooting">("idle");
   const [count, setCount] = useState(countdownSeconds);
+  // Pose suggestions (style plan, "a small pose chip during the countdown"):
+  // one per countdown, rotating with the shots already taken.
+  const [pose, setPose] = useState<string | null>(null);
   // Auto set: one tap runs the whole set; the shutter doubles as Stop.
   const [running, setRunning] = useState(false);
   const [pauseLeft, setPauseLeft] = useState(0);
@@ -191,6 +208,9 @@ export default function CapturePage() {
         await waitForVideoWidth(v, 1280, 800);
       }
       try {
+        // The pose chip for this countdown: the next prompt in the list,
+        // wherever the session happens to be.
+        setPose(POSES[useSessionStore.getState().shots.length % POSES.length]);
         for (let n = countdownSeconds; n > 0; n--) {
           setCount(n);
           if (soundOn) playTick(n === 1);
@@ -582,13 +602,22 @@ export default function CapturePage() {
               {showFraming && <span className="face-oval" />}
             </div>
             {phase === "counting" && countdownSeconds > 0 && (
-              <div className="pointer-events-none absolute inset-0 grid place-items-center">
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-5">
                 <CountdownOrb
                   left={count}
                   total={countdownSeconds}
                   tone="video"
                   cue={count === 1 ? "smile!" : count === 2 ? "pose!" : "get ready"}
                 />
+                {pose && (
+                  <span
+                    data-testid="pose-chip"
+                    className="anim-rise t-stamp rounded-full bg-ink/85 px-4 py-1.5 text-paper"
+                    role="status"
+                  >
+                    try a {pose}
+                  </span>
+                )}
               </div>
             )}
           </div>

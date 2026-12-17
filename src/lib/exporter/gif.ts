@@ -23,6 +23,9 @@ export interface ShotGifOptions {
   ratio?: number;
   /** Theme the backdrop with this template's background and stickers. */
   template?: TemplateFile;
+  /** Play the frames forward, then back again (style plan follow-up). The
+   * turn-around frames are not repeated, so the swing stays smooth. */
+  boomerang?: boolean;
 }
 
 // Polaroid anatomy, relative to the card.
@@ -41,6 +44,13 @@ export async function renderShotGif(
   const delay = opts.delayMs ?? 600;
   const frames = photos.filter((p) => p.img && p.img.naturalWidth > 0);
   if (frames.length === 0) throw new Error("No shots to encode");
+
+  // Boomerang: forward through the shots, then back — skipping the frames at
+  // each turn so the swing does not hold twice on the same card.
+  const forward = frames.map((_, i) => i);
+  const sequence = opts.boomerang && frames.length > 2
+    ? [...forward, ...forward.slice(1, -1).reverse()]
+    : forward;
 
   await awaitFonts();
 
@@ -85,8 +95,8 @@ export async function renderShotGif(
   });
 
   const gif = GIFEncoder();
-  for (let i = 0; i < frames.length; i += 1) {
-    const photo = frames[i];
+  for (let i = 0; i < sequence.length; i += 1) {
+    const photo = frames[sequence[i]];
     const canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;

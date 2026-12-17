@@ -5,7 +5,7 @@
 //    (tiny-dots) is rendered at 1x and 2x; the 2x result is downsampled to
 //    1x and compared pixel by pixel.
 // 2) Every template in the catalog renders without throwing and is itself
-//    scale-consistent (0.5x vs 1x, downsampled) — 45 templates after the
+//    scale-consistent (0.5x vs 1x, downsampled) — 79 templates after the
 //    trend pack.
 // Playwright resolves from the folder this is run from (the project), so the
 // script can live anywhere inside it. Run it from the project folder:
@@ -109,7 +109,7 @@ const diffStats = (a, b) => {
 // 2. The whole catalog: every template renders and is scale-consistent.
 {
   const ids = await page.evaluate(() => window.__sundayTemplates.map((t) => t.id));
-  check(ids.length === 67, "template catalog has 67 templates", `${ids.length} found`);
+  check(ids.length === 79, "template catalog has 79 templates", `${ids.length} found`);
   const families = await page.evaluate(() =>
     window.__sundayTemplates.reduce((m, t) => {
       const f = t.family ?? "scrapbook";
@@ -188,20 +188,27 @@ const diffStats = (a, b) => {
     const holiday = window.__sundayTemplates.filter((t) => t.family === "holiday");
     return {
       dec: S.orderFamilies(ids.map((id) => ({ family: { id } })), new Date(2026, 11, 16)).map((g) => g.family.id),
-      feb: S.orderFamilies(ids.map((id) => ({ family: { id } })), new Date(2027, 1, 14)).map((g) => g.family.id),
+      mar: S.orderFamilies(ids.map((id) => ({ family: { id } })), new Date(2027, 2, 14)).map((g) => g.family.id),
       novBefore: S.orderFamilies(ids.map((id) => ({ family: { id } })), new Date(2026, 10, 3)).map((g) => g.family.id),
       oct30: S.orderTemplates(holiday, new Date(2026, 9, 30)).slice(0, 4).map((t) => S.occasionOf(t)),
       tg2026: S.thanksgivingOf(2026).toDateString(),
       tg2027: S.thanksgivingOf(2027).toDateString(),
       dec5: S.orderTemplates(holiday, new Date(2026, 11, 5)).slice(0, 2).map((t) => S.occasionOf(t)),
+      feb14: S.orderFamilies(ids.map((id) => ({ family: { id } })), new Date(2027, 1, 14)).map((g) => g.family.id),
+      valFeb14: S.orderTemplates(holiday, new Date(2027, 1, 14)).slice(0, 4).map((t) => S.occasionOf(t)),
+      // Feb 6 2027: both windows are open, so the 4 Valentine templates
+      // (earlier in the catalog) lead, with the 4 Lunar New Year right behind.
+      lnyFeb6: S.orderTemplates(holiday, new Date(2027, 1, 6)).slice(0, 8).map((t) => S.occasionOf(t)),
+      halloweenOct15: S.orderTemplates(holiday, new Date(2026, 9, 15)).slice(0, 4).map((t) => S.occasionOf(t)),
+      lateJan: S.orderTemplates(holiday, new Date(2027, 0, 26)).slice(0, 8).map((t) => S.occasionOf(t)),
     };
   });
   check(seasons.dec[0] === "holiday", "Dec 16: holiday family first");
-  check(seasons.feb[seasons.feb.length - 1] === "holiday", "Feb 14: holiday family last");
+  check(seasons.mar[seasons.mar.length - 1] === "holiday", "Mar 14: holiday family last (no season active)");
   check(seasons.novBefore[0] === "holiday", "Nov 3: inside the season, holiday first");
   check(
-    seasons.oct30.every((o) => o === "thanksgiving"),
-    "Oct 30: Thanksgiving leads the Holiday roll",
+    seasons.oct30.every((o) => o === "thanksgiving" || o === "halloween"),
+    "Oct 30: Thanksgiving and Halloween lead the Holiday roll",
     seasons.oct30.join(",")
   );
   check(seasons.tg2026.includes("Nov 26") && seasons.tg2027.includes("Nov 25"), "Thanksgiving is the fourth Thursday (Nov 26 2026, Nov 25 2027)", `${seasons.tg2026} / ${seasons.tg2027}`);
@@ -209,6 +216,29 @@ const diffStats = (a, b) => {
     seasons.dec5.every((o) => o === "christmas" || o === "newyear"),
     "Dec 5: Christmas and New Year lead",
     seasons.dec5.join(",")
+  );
+  check(seasons.feb14[0] === "holiday", "Feb 14: Valentine's window keeps the Holiday roll first");
+  check(
+    seasons.valFeb14.every((o) => o === "valentine"),
+    "Feb 14: Valentine templates lead the Holiday roll",
+    seasons.valFeb14.join(",")
+  );
+  check(
+    seasons.lnyFeb6.length === 8 &&
+      seasons.lnyFeb6.slice(0, 4).every((o) => o === "valentine") &&
+      seasons.lnyFeb6.slice(4).every((o) => o === "lunar-new-year"),
+    "Feb 6 (LNY 2027): Valentine leads, Lunar New Year right behind",
+    seasons.lnyFeb6.join(",")
+  );
+  check(
+    seasons.halloweenOct15.every((o) => o === "halloween"),
+    "Oct 15: Halloween templates lead",
+    seasons.halloweenOct15.join(",")
+  );
+  check(
+    seasons.lateJan.every((o) => o === "valentine" || o === "lunar-new-year"),
+    "Jan 26: Valentine and Lunar New Year both lead (overlapping windows)",
+    seasons.lateJan.join(",")
   );
 }
 

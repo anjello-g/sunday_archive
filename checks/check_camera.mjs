@@ -64,11 +64,18 @@ check(lines.some((l) => l.includes("[Sunday Archive] camera: 1280x720")), "setti
 
 // A shot from the shutter, with the default 3 s timer. Chromium here has no
 // ImageCapture, so this is the frame-grab path: the track is raised to 1080p
-// for the shot and the preview returns to 720p afterwards.
+// for the shot and the preview returns to 720p afterwards. During the wait a
+// pose chip suggests something to do with your hands.
 await page.evaluate(() => window.__sundayStore.setState({ shots: [] }));
 const shutter = page.locator("button.press-and-hold").first();
 await shutter.waitFor({ timeout: 10000 });
 await shutter.click();
+const poseChip = page.getByTestId("pose-chip");
+await poseChip.waitFor({ timeout: 5000 });
+const poseText = (await poseChip.textContent()) || "";
+check(/^try a /.test(poseText), "pose chip shows during the countdown", poseText);
+await page.waitForFunction(() => window.__sundayStore.getState().shots.length === 1, null, { timeout: 20000 });
+check((await page.getByTestId("pose-chip").count()) === 0, "pose chip leaves with the countdown");
 await page.waitForFunction(() => window.__sundayStore.getState().shots.length === 1, null, { timeout: 20000 });
 const shot = await page.evaluate(() => {
   const s = window.__sundayStore.getState().shots[0];

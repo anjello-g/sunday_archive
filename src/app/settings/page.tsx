@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { CountdownOrb } from "@/components/capture/CountdownOrb";
 import { usePref, setPref } from "@/lib/storage/prefs";
 import { estimateStorage, requestPersistence } from "@/lib/storage/idb";
+import { LocalSyncCard } from "@/components/settings/LocalSyncCard";
 
 const COUNTDOWN_OPTIONS = [3, 5, 10, 0];
 const PAUSE_OPTIONS = [1, 3, 5];
@@ -265,6 +266,8 @@ export default function SettingsPage() {
                 </p>
               </div>
             </section>
+
+            <LocalSyncCard />
 
             {/* Storage: the bar and the persistence button. */}
             <section

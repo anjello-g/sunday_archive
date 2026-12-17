@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "count": 67,
+  "count": 79,
   "templates": [
     "milk-cloud",
     "cherry-blossom",
@@ -68,6 +68,18 @@
     "dark-academia",
     "ballet-satin",
     "soda-fountain",
-    "y2k-disco"
+    "y2k-disco",
+    "valentine-hearts",
+    "love-letter-mail",
+    "sweetheart-gingham",
+    "cupid-cloud",
+    "lantern-glow",
+    "fortune-gold",
+    "plum-blossom",
+    "jade-envelope",
+    "spooky-night",
+    "ghost-giggles",
+    "candy-haul",
+    "midnight-bats"
   ]
 }

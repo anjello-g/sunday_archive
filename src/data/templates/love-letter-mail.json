@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "love-letter-mail",
+  "name": "Love Letter Mail",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "valentine",
+    "minimal"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#F4E7D7",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#D9A441",
+        "scale": 1,
+        "opacity": 0.12,
+        "secondaryColor": "#F4E7D7"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFDF9",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-love-envelope",
+      "type": "sticker",
+      "asset": "stickers/love-envelope.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 120,
+      "height": 120,
+      "rotation": 6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-heart-red",
+      "type": "sticker",
+      "asset": "stickers/heart-red.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Posted With Love",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontStyle": null,
+      "fontSize": 58,
+      "color": "#7A5A47",
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption-date",
+      "type": "text",
+      "x": 36,
+      "y": 1661,
+      "width": 528,
+      "height": 43,
+      "align": "center",
+      "text": "{{date}}",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontSize": 33,
+      "color": "#A04A52",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Kraft paper and a wax-sealed envelope, for mailing a strip to someone."
+}

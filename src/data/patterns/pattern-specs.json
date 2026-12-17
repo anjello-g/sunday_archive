@@ -93,6 +93,33 @@
         "color",
         "opacity"
       ]
+    },
+    "snowfall": {
+      "tile": 56,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "candy-stripe": {
+      "tile": 36,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
+    },
+    "falling-leaves": {
+      "tile": 64,
+      "params": [
+        "color",
+        "secondaryColor",
+        "scale",
+        "opacity"
+      ]
     }
   }
 }

@@ -54,6 +54,10 @@ import { useHydrated } from "@/lib/useHydrated";
 import { usePref } from "@/lib/storage/prefs";
 import { startPrinterSounds, stopPrinterSounds, unlockPrintAudio } from "@/lib/exporter/printSound";
 import { getTemplate } from "@/lib/templates";
+import { prepareSyncFiles } from "@/lib/localSync/select";
+import { useLocalSync } from "@/lib/localSync/useLocalSync";
+import type { SyncCandidate } from "@/lib/localSync/types";
+import { LocalSyncStatus } from "@/components/export/LocalSyncStatus";
 import { Download, FolderOpen, Images, Printer, RotateCcw, AlertTriangle, X } from "lucide-react";
 
 const FORMATS: Array<{ id: ExportFormat; label: string }> = [
@@ -203,6 +207,10 @@ export default function ExportPage() {
   // would fail.
   const [gifFile, setGifFile] = useState<File | null>(null);
   const [gifState, setGifState] = useState<"idle" | "making" | "ready" | "error">("idle");
+  // Style-plan follow-ups: frame speed and a boomerang loop. Changing either
+  // rebuilds the GIF.
+  const [gifSpeed, setGifSpeed] = useState(600);
+  const [gifBoomerang, setGifBoomerang] = useState(false);
   useEffect(() => {
     let cancelled = false;
     // The state moves inside the async body: setState synchronously in the
@@ -216,7 +224,12 @@ export default function ExportPage() {
       setGifFile(null);
       setGifState("making");
       try {
-        const blob = await renderShotGif(photos, { ratio: getShapeRatio(shapeId), template });
+        const blob = await renderShotGif(photos, {
+          ratio: getShapeRatio(shapeId),
+          template,
+          delayMs: gifSpeed,
+          boomerang: gifBoomerang,
+        });
         if (cancelled) return;
         const now = new Date();
         const stamp = `Sunday-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
@@ -231,7 +244,40 @@ export default function ExportPage() {
     return () => {
       cancelled = true;
     };
-  }, [photos, shapeId, template]);
+  }, [photos, shapeId, template, gifSpeed, gifBoomerang]);
+
+  // Laptop sync: once the strip is saved and the GIF has settled, render the
+  // best PNG and hand it, with the GIF, to the sync queue. Off unless Settings
+  // turned it on; never blocks Share, Save or Print.
+  const projectId = useSessionStore((s) => s.projectId);
+  const syncOn = usePref("localSyncEnabled", false);
+  const [syncFiles, setSyncFiles] = useState<SyncCandidate[] | null>(null);
+  useEffect(() => {
+    if (!syncOn || saveState !== "saved" || !projectId || photos.length === 0) return;
+    if (gifState !== "ready" && gifState !== "error") return;
+    let cancelled = false;
+    (async () => {
+      const s = useSessionStore.getState();
+      const out = await prepareSyncFiles({
+        exportId: projectId,
+        stem: `Sunday-${counterNo}`,
+        options: {
+          template: getTemplate(s.templateId),
+          layoutId: s.layoutId,
+          shapeId: s.shapeId,
+          photos: s.photos,
+          elementsOverride: s.elementOverrides,
+          drawBackground: true,
+        },
+        gif: gifFile,
+      });
+      if (!cancelled) setSyncFiles(out.candidates);
+    })().catch((err) => console.error("[local-sync] Could not prepare the files:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [syncOn, saveState, projectId, photos, gifState, gifFile, counterNo]);
+  const sync = useLocalSync(projectId, syncFiles);
 
   // Share the GIF: the share call is the first thing after the tap, with the
   // file already made and nothing but { files } (see lib/exporter/share.ts).
@@ -656,6 +702,32 @@ export default function ExportPage() {
               <Button variant="secondary" onClick={onDownload} disabled={!fileReady} className="w-full justify-center">
                 <Download size={18} aria-hidden /> Save as file
               </Button>
+              {/* GIF playback: frame speed and a boomerang loop (style-plan
+                  follow-ups). Each change rebuilds the GIF in the background. */}
+              <div className="flex w-full flex-wrap items-center gap-1.5" data-testid="gif-controls" role="group" aria-label="GIF playback">
+                <span className="t-stamp text-ink-soft">Speed</span>
+                {([["Snap", 400], ["Classic", 600], ["Chill", 900]] as const).map(([label, ms]) => (
+                  <button
+                    key={ms}
+                    type="button"
+                    className={`chip h-9 ${gifSpeed === ms ? "chip-sun" : ""}`}
+                    aria-pressed={gifSpeed === ms}
+                    onClick={() => setGifSpeed(ms)}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <span className="t-stamp ml-2 text-ink-soft">Boomerang</span>
+                <button
+                  type="button"
+                  className={`chip h-9 ${gifBoomerang ? "chip-sun" : ""}`}
+                  aria-label="Boomerang"
+                  aria-pressed={gifBoomerang}
+                  onClick={() => setGifBoomerang((b) => !b)}
+                >
+                  {gifBoomerang ? "On" : "Off"}
+                </button>
+              </div>
               <Button
                 variant="secondary"
                 onClick={() => void onShareGif()}
@@ -683,6 +755,8 @@ export default function ExportPage() {
                 </button>
               </div>
             </div>
+
+            <LocalSyncStatus sync={sync} />
 
             <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "360ms" } as CSSProperties}>
               <h2 className="t-label">Strip Wall</h2>

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "candy-haul",
+  "name": "Candy Haul",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "halloween",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "warm-film",
+  "background": {
+    "base": "#FFF4EC",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "candy-stripe",
+        "color": "#FF7A29",
+        "scale": 1,
+        "opacity": 0.18,
+        "secondaryColor": "#FFF4EC"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-candy-cane",
+      "type": "sticker",
+      "asset": "stickers/candy-cane.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 125,
+      "height": 125,
+      "rotation": 7,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-cherry",
+      "type": "sticker",
+      "asset": "stickers/cherry.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-star",
+      "type": "sticker",
+      "asset": "stickers/star.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 85,
+      "height": 85,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Trick Or Treat",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontStyle": null,
+      "fontSize": 58,
+      "color": "#C24E1F",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Orange diagonal candy stripes, straight from the haul bucket."
+}

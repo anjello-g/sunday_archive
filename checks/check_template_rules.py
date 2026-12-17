@@ -25,8 +25,10 @@ PACK_CHECKER = "/home/z/my-project/work/stylepack/sunday-archive-style-pack/tool
 FAMILIES = {"sky", "soft", "film", "gallery", "fresh", "scrapbook", "holiday"}
 CATEGORIES = {"Cute", "Film", "Picnic", "Frills", "Minimal", "Y2K", "Holiday"}
 PATTERNS = {"polka-dots", "gingham", "checker", "stripes", "denim-lines", "plaid",
-            "neon-grid", "tiny-dots", "stars-night", "paper-grain"}
-OCCASIONS = {"christmas", "thanksgiving", "newyear"}
+            "neon-grid", "tiny-dots", "stars-night", "paper-grain",
+            "snowfall", "candy-stripe", "falling-leaves"}
+OCCASIONS = {"christmas", "thanksgiving", "newyear", "valentine",
+              "lunar-new-year", "halloween"}
 ANCHORS = {"tl", "tr", "bl", "br", "tc"}
 # The plan: Purikura Pop's title is white with a dark outline, so its plain
 # color contrast is below 3:1 by design.
@@ -38,7 +40,7 @@ CAPTION_EXCEPTIONS = {"mistletoe-sage": 19}
 # the plan and only get warnings (e.g. milk-cloud and y2k-chrome carry four
 # stickers).
 STRICT_AFTER_V3 = set()  # filled in main() from index.json order
-STRICT_COUNT = 37  # v3 (15) + v4 (22)
+STRICT_COUNT = 49  # v3 (15) + v4 (22) + v5 (12)
 
 
 def luminance(rgb):

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "lantern-glow",
+  "name": "Lantern Glow",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "lunar-new-year",
+    "night"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#C8102E",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "tiny-dots",
+        "color": "#F4C542",
+        "scale": 1,
+        "opacity": 0.18,
+        "secondaryColor": "#C8102E"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFE9B8",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-lantern-red",
+      "type": "sticker",
+      "asset": "stickers/lantern-red.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 130,
+      "height": 130,
+      "rotation": 5,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-gold-coin",
+      "type": "sticker",
+      "asset": "stickers/gold-coin.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-moon-star",
+      "type": "sticker",
+      "asset": "stickers/moon-star.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 90,
+      "height": 90,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Lunar New Year",
+      "fontFamily": "DM Mono",
+      "fontWeight": 500,
+      "fontStyle": null,
+      "fontSize": 56,
+      "color": "#FFE9B8",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Festival red, gold confetti and a lantern for the new year."
+}

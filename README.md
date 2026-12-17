@@ -156,7 +156,7 @@ layout-aware Pick strip, the filled 8-cut preview and the export page hydration.
 
 ## Privacy
 
-Photos never leave the device. The QR-share feature is intentionally not built — see [docs/PRIVACY.md](docs/PRIVACY.md). No analytics, no third-party trackers.
+Photos never leave the device unless you share them or switch on opt-in Laptop sync (see [docs/LOCAL_SYNC.md](docs/LOCAL_SYNC.md)). The QR-share feature is intentionally not built — see [docs/PRIVACY.md](docs/PRIVACY.md). No analytics, no third-party trackers.
 
 ## License
 

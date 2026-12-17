@@ -3,7 +3,7 @@
 // Schema versioned; migrations are append-only.
 
 const DB_NAME = "sunday-archive";
-const DB_VERSION = 1;
+const DB_VERSION = 2; // v2: syncQueue (Laptop sync)
 
 export interface StoreDef {
   name: string;
@@ -16,6 +16,7 @@ export const STORES = {
   assets: { name: "assets", keyPath: "id" },
   userTemplates: { name: "userTemplates", keyPath: "id" },
   meta: { name: "meta", keyPath: "key" },
+  syncQueue: { name: "syncQueue", keyPath: "id" },
 } as const;
 
 type StoreName = keyof typeof STORES;

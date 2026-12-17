@@ -38,6 +38,21 @@ Before shipping a new version of Sunday Archive, walk through every item. Don't 
 - [ ] Print sheet renders two identical strips with the optional cut line.
 - [ ] No canvas exceeds the iOS Safari ~16.7M pixel limit.
 
+## Laptop sync (see docs/LOCAL_SYNC.md)
+
+Headless-verified on Linux (Chromium + the receiver in `--http` mode): pairing UI, wrong-key message, the full Done → Export flow, exactly one PNG (600 dpi pHYs) + one GIF arriving, "Saved as …", idempotent re-entry. These are the rows that still need a real device:
+
+- [ ] iPad: install the receiver's CA profile and turn on full trust (the kit's `IPAD_TRUST.md`), then Settings → Test connection shows Connected over HTTPS.
+- [ ] Studio → Done → Export on the iPad: one PNG and one GIF land in `C:\Photobooth\Photos`, named `YYYY-MM-DD_Sunday-NNNN`.
+- [ ] The saved GIF animates in Photos after Save Image from the share sheet.
+- [ ] Wi-Fi drop mid-upload, then reopen Export: the file resumes, no duplicate is stored.
+- [ ] Close the tab during an upload; the next visit resends and the receiver deduplicates by hash.
+- [ ] Kiosk idle reset during an upload keeps the queued file (pair before enabling event mode).
+- [ ] The laptop's IP changes: the receiver re-issues its certificate and the iPad needs no new trust.
+- [ ] Older iPad: the 2x PNG renders on 3:4 and 1:1 shapes (1x fallback otherwise).
+- [ ] Windows: PyInstaller build (`build.bat`) runs on a clean Windows 11 laptop with no Python; the firewall rule covers Private networks only.
+- [ ] The receiver's `allowed_origins` holds the real production origin (a wrong origin fails only in the browser).
+
 ## Storage
 
 - [ ] Close and reopen the app and the project returns exactly, photos included.

@@ -84,6 +84,19 @@ import darkAcademia from "@/data/templates/dark-academia.json";
 import balletSatin from "@/data/templates/ballet-satin.json";
 import sodaFountain from "@/data/templates/soda-fountain.json";
 import y2kDisco from "@/data/templates/y2k-disco.json";
+// v5 occasion packs: Valentine, Lunar New Year, Halloween
+import valentineHearts from "@/data/templates/valentine-hearts.json";
+import loveLetterMail from "@/data/templates/love-letter-mail.json";
+import sweetheartGingham from "@/data/templates/sweetheart-gingham.json";
+import cupidCloud from "@/data/templates/cupid-cloud.json";
+import lanternGlow from "@/data/templates/lantern-glow.json";
+import fortuneGold from "@/data/templates/fortune-gold.json";
+import plumBlossom from "@/data/templates/plum-blossom.json";
+import jadeEnvelope from "@/data/templates/jade-envelope.json";
+import spookyNight from "@/data/templates/spooky-night.json";
+import ghostGiggles from "@/data/templates/ghost-giggles.json";
+import candyHaul from "@/data/templates/candy-haul.json";
+import midnightBats from "@/data/templates/midnight-bats.json";
 
 export const TEMPLATE_INDEX = indexData as unknown as TemplateIndex;
 
@@ -158,6 +171,19 @@ const RAW_TEMPLATES: TemplateFile[] = [
   balletSatin,
   sodaFountain,
   y2kDisco,
+  // v5 occasion packs
+  valentineHearts,
+  loveLetterMail,
+  sweetheartGingham,
+  cupidCloud,
+  lanternGlow,
+  fortuneGold,
+  plumBlossom,
+  jadeEnvelope,
+  spookyNight,
+  ghostGiggles,
+  candyHaul,
+  midnightBats,
 ] as unknown as TemplateFile[];
 
 // --- Validator ------------------------------------------------------------
@@ -247,6 +273,9 @@ const VALID_PATTERN_IDS = [
   "tiny-dots",
   "stars-night",
   "paper-grain",
+  "snowfall",
+  "candy-stripe",
+  "falling-leaves",
 ];
 
 function isHex(s: unknown): s is string {

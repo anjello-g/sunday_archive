@@ -21,6 +21,7 @@ const SWATCHES = [
 const PATTERN_IDS = [
   "polka-dots", "gingham", "checker", "stripes", "tiny-dots",
   "plaid", "neon-grid", "stars-night", "paper-grain", "denim-lines",
+  "snowfall", "candy-stripe", "falling-leaves",
 ];
 
 export function BackgroundPanel({ background: bg, onChange }: BackgroundPanelProps) {

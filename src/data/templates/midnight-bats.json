@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "midnight-bats",
+  "name": "Midnight Bats",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "halloween",
+    "night"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "cool",
+  "background": {
+    "base": "#1B2735",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "stars-night",
+        "color": "#DCE6F2",
+        "scale": 1,
+        "opacity": 0.2,
+        "secondaryColor": "#1B2735"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#14213D",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-bat",
+      "type": "sticker",
+      "asset": "stickers/bat.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 125,
+      "height": 125,
+      "rotation": 7,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-moon-star",
+      "type": "sticker",
+      "asset": "stickers/moon-star.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-witch-hat",
+      "type": "sticker",
+      "asset": "stickers/witch-hat.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 100,
+      "height": 100,
+      "rotation": 9,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Midnight Magic",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontStyle": "italic",
+      "fontSize": 62,
+      "color": "#DCE6F2",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Deep night blue, one bright moon and a witch hat."
+}

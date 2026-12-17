@@ -34,16 +34,17 @@ const check = (ok, label, detail = "") => {
 
 // 1. The manifest is complete both ways and matches the catalog totals.
 {
-  check(manifestPaths.length === 45, "manifest lists 45 stickers", `${manifestPaths.length}`);
+  check(manifestPaths.length === 58, "manifest lists 58 sticker entries", `${manifestPaths.length}`);
   check(
     JSON.stringify(manifest.categories.map((c) => [c.id, c.stickers.length])) ===
-      JSON.stringify([["basics", 14], ["cute", 8], ["christmas", 14], ["thanksgiving", 9]]),
-    "categories are Basics 14, Cute 8, Christmas 14, Thanksgiving 9"
+      JSON.stringify([["basics", 14], ["cute", 8], ["christmas", 14], ["thanksgiving", 9],
+      ["valentine", 5], ["lunar-new-year", 4], ["halloween", 4]]),
+    "categories are Basics 14, Cute 8, Christmas 14, Thanksgiving 9, Valentine 5, Lunar New Year 4, Halloween 4"
   );
   const diskFiles = readdirSync("public/assets/stickers")
     .filter((f) => f.endsWith(".svg"))
     .map((f) => `stickers/${f}`);
-  check(diskFiles.length === 45, "45 sticker SVGs on disk", `${diskFiles.length}`);
+  check(diskFiles.length === 52, "52 sticker SVGs on disk", `${diskFiles.length}`);
   const inManifest = new Set(manifestPaths);
   const onDiskSet = new Set(diskFiles);
   const missingOnDisk = manifestPaths.filter((p) => !onDiskSet.has(p));

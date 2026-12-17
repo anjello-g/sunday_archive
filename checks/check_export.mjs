@@ -249,6 +249,66 @@ async function openPage(initShare) {
   ]);
   const buf2 = readFileSync(await download2.path());
   check(buf2.length === buf.length, "Save the GIF as a file downloads the same bytes", `${buf2.length} vs ${buf.length}`);
+
+  // 5b. GIF playback controls (style-plan follow-ups): frame speed chips and
+  //     a boomerang loop. Each change rebuilds the GIF: the downloaded bytes
+  //     carry the new delay, and boomerang doubles back through the middle
+  //     frames (3 shots -> 4 frames: 0,1,2,1).
+  const gifInfo = (b) => {
+    let i = 6; // past "GIF89a"
+    const packed = b[i + 4]; // logical screen descriptor's packed byte
+    i += 7; // past the descriptor
+    if (packed & 0x80) i += 3 * (1 << ((packed & 7) + 1)); // global color table
+    let frames = 0;
+    let delay = null;
+    while (i < b.length) {
+      const block = b[i];
+      if (block === 0x3b) break; // trailer
+      if (block === 0x21) {
+        const label = b[i + 1];
+        i += 2;
+        // block size, packed, delay lo, delay hi, transparent index
+        if (label === 0xf9 && delay === null) delay = (b[i + 2] | (b[i + 3] << 8)) * 10; // ms
+        while (b[i] !== 0) i += 1 + b[i]; // sub-blocks
+        i += 1;
+      } else if (block === 0x2c) {
+        frames += 1;
+        const p = b[i + 9];
+        i += 10; // separator, left, top, width, height, packed
+        if (p & 0x80) i += 3 * (1 << ((p & 7) + 1)); // local color table
+        i += 1; // LZW min code size
+        while (b[i] !== 0) i += 1 + b[i];
+        i += 1;
+      } else break;
+    }
+    return { frames, delay: delay ?? 0 };
+  };
+  const controls = page.getByRole("group", { name: "GIF playback" });
+  check((await controls.count()) === 1, "GIF playback controls are on the card");
+  const base = gifInfo(buf);
+  check(base.frames === 3, "default GIF: one frame per shot", `${base.frames} frames`);
+  check(base.delay === 600, "default GIF: Classic 600 ms frames", `${base.delay} ms`);
+
+  const rebuilt = async () => {
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("button")].some((b) => b.textContent.includes("Share the GIF") && !b.disabled),
+      null,
+      { timeout: 30000 }
+    );
+    const [dl] = await Promise.all([
+      page.waitForEvent("download", { timeout: 30000 }),
+      page.getByRole("button", { name: "Save the GIF as a file" }).click(),
+    ]);
+    return readFileSync(await dl.path());
+  };
+  await controls.getByRole("button", { name: "Chill" }).click();
+  const chill = gifInfo(await rebuilt());
+  check(chill.delay === 900, "Chill rebuilds the GIF at 900 ms", `${chill.delay} ms`);
+  check(chill.frames === 3, "speed does not change the frame count", `${chill.frames} frames`);
+  await controls.getByRole("button", { name: "Boomerang" }).click();
+  const boomerang = gifInfo(await rebuilt());
+  check(boomerang.frames === 4, "boomerang swings back through the middle frames (3 shots -> 4 frames)", `${boomerang.frames} frames`);
+  check(boomerang.delay === 900, "boomerang keeps the chosen speed", `${boomerang.delay} ms`);
   await context.close();
 }
 

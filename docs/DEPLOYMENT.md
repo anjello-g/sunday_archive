@@ -29,9 +29,13 @@ img-src 'self' blob: data:;
 style-src 'self' 'unsafe-inline';
 font-src 'self';
 script-src 'self';
-connect-src 'self';
+connect-src 'self';   # Laptop sync needs the laptop's address too: see docs/LOCAL_SYNC.md
 frame-ancestors 'self';
 ```
+
+## Laptop sync and CSP
+
+Laptop sync sends files to an address the user types in (a private IP such as `https://192.168.1.20:8765`), so it cannot be listed in `connect-src` ahead of time. If you add the CSP above, use `connect-src 'self' https:` (or leave `connect-src` out). The receiver itself only accepts the origins in its own `allowed_origins` setting.
 
 ## PWA / install on iPad
 

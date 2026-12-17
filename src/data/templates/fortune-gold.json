@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "fortune-gold",
+  "name": "Fortune Gold",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "lunar-new-year",
+    "night"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#B3202E",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "candy-stripe",
+        "color": "#F4C542",
+        "scale": 1,
+        "opacity": 0.14,
+        "secondaryColor": "#B3202E"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFF3D6",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-gold-coin",
+      "type": "sticker",
+      "asset": "stickers/gold-coin.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 120,
+      "height": 120,
+      "rotation": 8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-lantern-red",
+      "type": "sticker",
+      "asset": "stickers/lantern-red.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": -6,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-sparkle",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 85,
+      "height": 85,
+      "rotation": 10,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Good Fortune",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontStyle": "italic",
+      "fontSize": 62,
+      "color": "#F9E4B1",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Deep red with diagonal gold stripes, like a lucky envelope."
+}

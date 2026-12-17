@@ -24,6 +24,9 @@ const TILE_SIZES: Record<string, number> = {
   "tiny-dots": 40,
   "stars-night": 70,
   "paper-grain": 64,
+  snowfall: 56,
+  "candy-stripe": 36,
+  "falling-leaves": 64,
 };
 
 function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, secondary: string, size: number) => void {
@@ -112,6 +115,66 @@ function drawPattern(id: string): (c: CanvasRenderingContext2D, color: string, s
           }
         );
         c.globalAlpha = 1;
+      };
+    case "snowfall":
+      // Flakes of a few sizes, scattered so no grid shows through. The tile
+      // edges avoid any dot centre, so it repeats without seams.
+      return (c, color, _secondary, size = base) => {
+        c.fillStyle = color;
+        [
+          [0.12, 0.18, 0.02],
+          [0.62, 0.08, 0.032],
+          [0.86, 0.42, 0.022],
+          [0.32, 0.46, 0.014],
+          [0.55, 0.72, 0.026],
+          [0.12, 0.86, 0.03],
+          [0.82, 0.9, 0.016],
+        ].forEach(([x, y, r]) => {
+          c.beginPath();
+          c.arc(x * size, y * size, r * size, 0, Math.PI * 2);
+          c.fill();
+        });
+      };
+    case "candy-stripe":
+      // 45-degree stripes, period a third of the tile, drawn as wrapping
+      // parallelograms so the tile repeats seamlessly.
+      return (c, color, _secondary, size = base) => {
+        const p = size / 3;
+        const w = p / 2;
+        c.fillStyle = color;
+        for (let k = -2; k <= 2; k += 1) {
+          const o = k * p;
+          c.beginPath();
+          c.moveTo(o, 0);
+          c.lineTo(o + size, size);
+          c.lineTo(o + size + w, size);
+          c.lineTo(o + w, 0);
+          c.closePath();
+          c.fill();
+        }
+      };
+    case "falling-leaves":
+      // Pointed ovals (two quadratic curves) at scattered positions and
+      // angles, like leaves mid-fall.
+      return (c, color, _secondary, size = base) => {
+        const leaf = (x: number, y: number, len: number, deg: number) => {
+          c.save();
+          c.translate(x, y);
+          c.rotate((deg * Math.PI) / 180);
+          const w = len * 0.42;
+          c.beginPath();
+          c.moveTo(0, -len / 2);
+          c.quadraticCurveTo(w, 0, 0, len / 2);
+          c.quadraticCurveTo(-w, 0, 0, -len / 2);
+          c.closePath();
+          c.fillStyle = color;
+          c.fill();
+          c.restore();
+        };
+        leaf(0.25 * size, 0.3 * size, 0.16 * size, -30);
+        leaf(0.72 * size, 0.55 * size, 0.2 * size, 20);
+        leaf(0.4 * size, 0.86 * size, 0.14 * size, 60);
+        leaf(0.9 * size, 0.15 * size, 0.12 * size, -15);
       };
     default:
       return () => {};

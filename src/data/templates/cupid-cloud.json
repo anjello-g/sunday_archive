@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "cupid-cloud",
+  "name": "Cupid Cloud",
+  "audience": "soft",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "valentine",
+    "cute"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "soft",
+  "background": {
+    "base": "#EAF2F7",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "snowfall",
+        "color": "#FFFFFF",
+        "scale": 1,
+        "opacity": 0.25,
+        "secondaryColor": "#EAF2F7"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#FFFFFF",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-cloud",
+      "type": "sticker",
+      "asset": "stickers/cloud.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 110,
+      "height": 110,
+      "rotation": 5,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-heart-red",
+      "type": "sticker",
+      "asset": "stickers/heart-red.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 105,
+      "height": 105,
+      "rotation": -7,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-sparkle",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 85,
+      "height": 85,
+      "rotation": 9,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Love Is In The Air",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontStyle": "italic",
+      "fontSize": 62,
+      "color": "#3E5C80",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Powder-blue sky, soft confetti snowfall, hearts on a cloud."
+}

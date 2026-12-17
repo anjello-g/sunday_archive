@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "jade-envelope",
+  "name": "Jade Envelope",
+  "audience": "unisex",
+  "category": "Holiday",
+  "family": "holiday",
+  "isNew": true,
+  "tags": [
+    "holiday",
+    "lunar-new-year",
+    "minimal"
+  ],
+  "layout": {
+    "id": "4x1",
+    "shape": "landscape"
+  },
+  "photoGrade": "clean",
+  "background": {
+    "base": "#2F6B4F",
+    "overlays": [
+      {
+        "type": "pattern",
+        "pattern": "snowfall",
+        "color": "#F4C542",
+        "scale": 1,
+        "opacity": 0.2,
+        "secondaryColor": "#2F6B4F"
+      }
+    ]
+  },
+  "photoFrame": {
+    "borderColor": "#EAF5EC",
+    "borderWidth": 12,
+    "cornerRadius": 22,
+    "shadow": null
+  },
+  "elements": [
+    {
+      "id": "sticker-gold-coin",
+      "type": "sticker",
+      "asset": "stickers/gold-coin.svg",
+      "anchor": "tr",
+      "margin": 36,
+      "width": 115,
+      "height": 115,
+      "rotation": 7,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-blossom",
+      "type": "sticker",
+      "asset": "stickers/blossom.svg",
+      "anchor": "bl",
+      "margin": 36,
+      "width": 95,
+      "height": 95,
+      "rotation": -8,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "sticker-sparkle",
+      "type": "sticker",
+      "asset": "stickers/sparkle.svg",
+      "anchor": "br",
+      "margin": 36,
+      "width": 85,
+      "height": 85,
+      "rotation": 9,
+      "opacity": 1,
+      "locked": false,
+      "visible": true
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "x": 36,
+      "y": 1520,
+      "width": 528,
+      "height": 85,
+      "align": "center",
+      "text": "Lucky Jade",
+      "fontFamily": "Fraunces",
+      "fontWeight": 600,
+      "fontStyle": null,
+      "fontSize": 62,
+      "color": "#F0E9C8",
+      "locked": false,
+      "visible": true
+    }
+  ],
+  "note": "Jade green with gold dust, prosperity on a strip."
+}

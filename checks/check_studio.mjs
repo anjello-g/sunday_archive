@@ -328,11 +328,12 @@ check("strip area: user-select none and no callout", stripCss.select === "none" 
   if (await closeX.count()) await closeX.first().click().catch(() => {});
   await page.getByRole("button", { name: "Stickers" }).click();
   const tabs = page.locator('[role="tablist"][aria-label="Sticker categories"] [role="tab"]');
-  check("sticker picker shows 4 category tabs", (await tabs.count()) === 4, `${await tabs.count()} tabs`);
+  check("sticker picker shows 7 category tabs", (await tabs.count()) === 7, `${await tabs.count()} tabs`);
   const labels = await tabs.allTextContents();
   check(
-    "tabs are Basics, Cute, Christmas, Thanksgiving",
-    JSON.stringify(labels) === JSON.stringify(["Basics", "Cute", "Christmas", "Thanksgiving"]),
+    "tabs are Basics, Cute, Christmas, Thanksgiving, Valentine, Lunar New Year, Halloween",
+    JSON.stringify(labels) ===
+      JSON.stringify(["Basics", "Cute", "Christmas", "Thanksgiving", "Valentine", "Lunar New Year", "Halloween"]),
     labels.join(",")
   );
   check("Basics is selected first", (await tabs.first().getAttribute("aria-selected")) === "true");
@@ -352,6 +353,11 @@ check("strip area: user-select none and no callout", stripCss.select === "none" 
     added.count === before + 1 && added.type === "sticker" && added.asset === "stickers/candy-cane.svg",
     JSON.stringify(added)
   );
+  // The v5 occasion categories render in the picker too.
+  await page.getByRole("tab", { name: "Valentine" }).click();
+  check("Valentine shows its 5 stickers", (await stickerButtons.count()) === 5, `${await stickerButtons.count()}`);
+  await page.getByRole("tab", { name: "Halloween" }).click();
+  check("Halloween shows its 4 stickers", (await stickerButtons.count()) === 4, `${await stickerButtons.count()}`);
 }
 
 await browser.close();

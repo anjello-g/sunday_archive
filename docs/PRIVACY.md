@@ -12,6 +12,8 @@ Sunday Archive is local-first. **Your photos stay on your device.**
 
 Nothing, unless you tap **Share** in the Export screen. Sharing uses the browser's Web Share API, which opens the iPad share sheet. From there, AirDrop, Messages, Save Image and Print are all handled by the operating system — Sunday Archive itself does not transmit any photo.
 
+**Laptop sync (opt-in, off by default).** If you switch on Laptop sync in Settings, each finished strip sends one PNG and one GIF to the Windows receiver you paired, over your own Wi-Fi. The files go straight from the iPad to that laptop and nowhere else; no server of ours is involved. The address and access key are kept in this browser's localStorage. Files wait in IndexedDB until the laptop confirms it saved them, then they are removed from the queue.
+
 The future Phase 8 (Vercel Blob + QR sharing) is **not built yet**. When it is, it will be explicit and opt-in: nothing uploads until you tap **Share by QR** and accept a consent screen that states what is uploaded, where, for how long, and that anyone with the QR code can view it.
 
 ## What we don't do
