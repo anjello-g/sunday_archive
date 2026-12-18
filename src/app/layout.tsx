@@ -12,6 +12,7 @@ import "@fontsource/dm-mono/500.css";
 import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ui/ServiceWorkerRegister";
 import { KioskController } from "@/lib/session/kiosk";
+import { DisplayController } from "@/lib/display/DisplayController";
 
 export const metadata: Metadata = {
   title: "Sunday Archive — Your on-the-go photobooth",
@@ -34,7 +35,11 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  maximumScale: 5,
+  // Zoom lock, the viewport half. iOS Safari ignores these two, so
+  // DisplayController adds the event-level half; the Studio canvas keeps its
+  // own touch-action: none either way.
+  maximumScale: 1,
+  userScalable: false,
   themeColor: "#F5F2EA",
 };
 
@@ -49,6 +54,7 @@ export default function RootLayout({
         {children}
         <ServiceWorkerRegister />
         <KioskController />
+        <DisplayController />
       </body>
     </html>
   );

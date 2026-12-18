@@ -30,6 +30,15 @@ export interface Prefs {
   localSyncEnabled: boolean;
   localSyncUrl: string; // receiver origin, https://<ip>:8765
   localSyncKey: string; // access key shown by the receiver
+  // Display (full screen + zoom lock plan): "Start the booth" also enters
+  // full screen; pinch/double-tap zoom is blocked (default on, a setting so
+  // low-vision users can turn it off).
+  fullscreenOnStart: boolean;
+  zoomLock: boolean;
+  // The Strip Wall (/projects). Off: finished strips are not kept; anything
+  // already on the wall stays until deleted. Default on, so nothing changes
+  // for current users.
+  stripWallEnabled: boolean;
 }
 
 export function getPref<K extends keyof Prefs>(key: K, fallback: Prefs[K]): Prefs[K] {

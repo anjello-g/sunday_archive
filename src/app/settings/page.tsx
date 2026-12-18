@@ -7,12 +7,14 @@
 // result is said inline.
 
 import { useEffect, useState, type ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 import { useHydrated } from "@/lib/useHydrated";
 import { TopBar } from "@/components/ui/TopBar";
 import { Button } from "@/components/ui/Button";
 import { CountdownOrb } from "@/components/capture/CountdownOrb";
 import { usePref, setPref } from "@/lib/storage/prefs";
 import { estimateStorage, requestPersistence } from "@/lib/storage/idb";
+import { deleteAllProjects, photosUsage } from "@/lib/storage/projects";
 import { LocalSyncCard } from "@/components/settings/LocalSyncCard";
 
 const COUNTDOWN_OPTIONS = [3, 5, 10, 0];
@@ -67,6 +69,9 @@ export default function SettingsPage() {
   const soundOn = usePref("soundOn", false);
   const framingGuide = usePref("framingGuide", true);
   const kiosk = usePref("kioskMode", false);
+  const fullscreenStart = usePref("fullscreenOnStart", false);
+  const zoomLock = usePref("zoomLock", true);
+  const wallOn = usePref("stripWallEnabled", true);
   const mounted = useHydrated();
   // Render the server's fallbacks until hydrated, so the tree matches.
   const showCountdown = mounted ? countdown : 3;
@@ -76,16 +81,39 @@ export default function SettingsPage() {
   const showFraming = mounted ? framingGuide : true;
   const showMirror = mounted ? mirror : true;
   const showKiosk = mounted ? kiosk : false;
+  const showFullscreenStart = mounted ? fullscreenStart : false;
+  const showZoomLock = mounted ? zoomLock : true;
+  const showWallOn = mounted ? wallOn : true;
   const [storage, setStorage] = useState<{ quota: number; usage: number; persisted: boolean }>({
     quota: 0,
     usage: 0,
     persisted: false,
   });
   const [persistMessage, setPersistMessage] = useState<string>("");
+  // What the wall holds (Display & wall plan): strip count and the bytes of
+  // photo blobs, refreshed after a wipe so the numbers never lie.
+  const [wall, setWall] = useState<{ strips: number; photoBytes: number }>({ strips: 0, photoBytes: 0 });
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const [wipeBusy, setWipeBusy] = useState(false);
 
   useEffect(() => {
     estimateStorage().then(setStorage);
+    photosUsage().then(setWall).catch(() => null);
   }, []);
+
+  const onWipeWall = async () => {
+    setWipeBusy(true);
+    try {
+      await deleteAllProjects();
+      const fresh = await estimateStorage();
+      setStorage(fresh);
+      setWall({ strips: 0, photoBytes: 0 });
+      setConfirmWipe(false);
+    } catch (err) {
+      console.error("[Settings] Could not clear the wall:", err);
+      setWipeBusy(false);
+    }
+  };
 
   const onPersist = async () => {
     const ok = await requestPersistence();
@@ -269,6 +297,77 @@ export default function SettingsPage() {
 
             <LocalSyncCard />
 
+            {/* Display & wall: full screen, zoom lock, the Strip Wall. */}
+            <section
+              aria-labelledby="display-wall"
+              className="rounded-[24px] border-2 border-ink bg-paper p-5 shadow-paper"
+            >
+              <h2 id="display-wall" className="t-stamp text-ink-soft">
+                Display &amp; wall
+              </h2>
+              <SettingRow title="Full screen" hint="Start the booth also enters full screen; the button on Home toggles it anytime.">
+                <Option
+                  active={showFullscreenStart}
+                  onClick={() => {
+                    setPref("fullscreenOnStart", true);
+                  }}
+                >
+                  On
+                </Option>
+                <Option
+                  active={!showFullscreenStart}
+                  onClick={() => {
+                    setPref("fullscreenOnStart", false);
+                  }}
+                >
+                  Off
+                </Option>
+              </SettingRow>
+              <SettingRow title="Zoom lock" hint="Blocks pinch and double-tap zoom so the booth never drifts off screen. Turn it off if you need zoom.">
+                <Option
+                  active={showZoomLock}
+                  onClick={() => {
+                    setPref("zoomLock", true);
+                  }}
+                >
+                  On
+                </Option>
+                <Option
+                  active={!showZoomLock}
+                  onClick={() => {
+                    setPref("zoomLock", false);
+                  }}
+                >
+                  Off
+                </Option>
+              </SettingRow>
+              <SettingRow
+                title="Strip Wall"
+                hint={
+                  showWallOn
+                    ? "Every finished strip lands on the wall, ready to reopen in Studio."
+                    : `New strips are not kept — share or send them before leaving. Your ${wall.strips} strip${wall.strips === 1 ? "" : "s"} stay${wall.strips === 1 ? "s" : ""} until you delete them.`
+                }
+              >
+                <Option
+                  active={showWallOn}
+                  onClick={() => {
+                    setPref("stripWallEnabled", true);
+                  }}
+                >
+                  On
+                </Option>
+                <Option
+                  active={!showWallOn}
+                  onClick={() => {
+                    setPref("stripWallEnabled", false);
+                  }}
+                >
+                  Off
+                </Option>
+              </SettingRow>
+            </section>
+
             {/* Storage: the bar and the persistence button. */}
             <section
               aria-label="Storage"
@@ -289,6 +388,9 @@ export default function SettingsPage() {
                 {mb(storage.usage)} MB of {mb(storage.quota)} MB ·{" "}
                 {storage.persisted ? "persistent" : "not persistent"}
               </p>
+              <p className="mt-1 text-sm text-ink-soft" data-testid="wall-usage">
+                {wall.strips} strip{wall.strips === 1 ? "" : "s"} · {mb(wall.photoBytes)} MB of photos on the wall
+              </p>
               <Button variant="secondary" className="mt-4 w-full justify-center" onClick={onPersist}>
                 Keep my strips safe
               </Button>
@@ -296,6 +398,32 @@ export default function SettingsPage() {
                 <p className="mt-2 text-xs text-ink-soft" role="status">
                   {persistMessage}
                 </p>
+              )}
+              {confirmWipe ? (
+                <div className="mt-4 flex flex-col gap-3" data-testid="wipe-wall-confirm">
+                  <p className="text-sm text-ink">
+                    Delete every strip and its photos? This cannot be undone.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Button className="bg-tomato" disabled={wipeBusy} onClick={() => void onWipeWall()} data-testid="wipe-wall-yes">
+                      <Trash2 size={18} aria-hidden /> Yes, delete all
+                    </Button>
+                    <Button variant="ghost" disabled={wipeBusy} onClick={() => setConfirmWipe(false)}>
+                      Keep them
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  variant="ghost"
+                  className="mt-2 self-start"
+                  disabled={wall.strips === 0}
+                  onClick={() => setConfirmWipe(true)}
+                  data-testid="wipe-wall"
+                >
+                  <Trash2 size={18} aria-hidden style={{ color: "var(--c-tomato)" }} />
+                  Delete all strips
+                </Button>
               )}
             </section>
           </div>

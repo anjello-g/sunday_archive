@@ -44,7 +44,7 @@ export function LocalSyncCard() {
           <label className="flex flex-col gap-1 text-sm">
             Receiver address
             <input
-              className="rounded-xl border-2 border-ink bg-paper px-3 py-2"
+              className="rounded-xl border-2 border-ink bg-paper px-3 py-2 text-base"
               inputMode="url"
               autoCapitalize="off"
               autoCorrect="off"
@@ -56,7 +56,7 @@ export function LocalSyncCard() {
           <label className="flex flex-col gap-1 text-sm">
             Access key
             <input
-              className="rounded-xl border-2 border-ink bg-paper px-3 py-2"
+              className="rounded-xl border-2 border-ink bg-paper px-3 py-2 text-base"
               type="password"
               autoCapitalize="off"
               autoCorrect="off"

@@ -4,8 +4,8 @@ Sunday Archive is local-first. **Your photos stay on your device.**
 
 ## What we store
 
-- **IndexedDB** holds your saved projects and the JPEG photo blobs they contain. This storage lives in your browser, on your device.
-- **localStorage** holds small preferences only: whether the camera preview is mirrored, the countdown length, the last layout and template you used.
+- **IndexedDB** holds your saved projects and the JPEG photo blobs they contain. This storage lives in your browser, on your device. The Strip Wall can be turned off in Settings: finished strips are then kept nowhere (share them or send them to the laptop before leaving Export), and anything already on the wall stays until you delete it.
+- **localStorage** holds small preferences only: whether the camera preview is mirrored, the countdown length, the last layout and template you used, and the display choices (full screen on start, zoom lock, Strip Wall on/off).
 - **Cache Storage** (the service worker) holds the app shell and built-in assets (templates, patterns, stickers, frills, fonts) so the app starts offline. **No user photo is ever cached.**
 
 ## What leaves the device
@@ -30,4 +30,4 @@ iPadOS Safari can clear site storage for apps you haven't used in about 7 days. 
 
 ## Deleting your data
 
-Open **My projects**, tap the trash icon on any project, and confirm. The project's photos are removed from IndexedDB. You can also clear all site data for the domain in iPad Settings → Safari → Advanced → Website Data.
+Open **My projects**, tap the trash icon on any project, and confirm. The project's photos are removed from IndexedDB. Settings → Storage also shows how many strips and how much space the photos take, with a **Delete all strips** button that empties the wall and every stored photo in one confirmed step. You can also clear all site data for the domain in iPad Settings → Safari → Advanced → Website Data.

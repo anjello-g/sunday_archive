@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 
 export type TapeColour = "blush" | "sun" | "mist";
 
@@ -24,7 +24,7 @@ export function Tape({ colour = "blush", rotation, className = "", style }: Tape
   );
 }
 
-interface CardProps {
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   className?: string;
   /** Tape piece, top centre (blush or sun in the brief; mist for the cool families). */
@@ -34,9 +34,9 @@ interface CardProps {
 }
 
 /** Paper card: grain, radius 20, 1 px ink at 12 percent, paper shadow. */
-export function Card({ children, className = "", tape, grain = true }: CardProps) {
+export function Card({ children, className = "", tape, grain = true, ...rest }: CardProps) {
   return (
-    <div className={`card ${grain ? "paper-grain" : ""} ${className}`}>
+    <div className={`card ${grain ? "paper-grain" : ""} ${className}`} {...rest}>
       {tape ? <Tape colour={tape} /> : null}
       {children}
     </div>

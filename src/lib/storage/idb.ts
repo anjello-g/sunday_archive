@@ -82,6 +82,34 @@ export async function idbAll<T>(store: StoreName): Promise<T[]> {
   });
 }
 
+/** Visits every record with a cursor: the whole photos store never has to be
+ *  in memory at once just to add up its sizes. */
+export async function idbEach<T>(store: StoreName, visit: (value: T) => void): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORES[store].name, "readonly");
+    const req = tx.objectStore(STORES[store].name).openCursor();
+    req.onsuccess = () => {
+      const cursor = req.result;
+      if (!cursor) return;
+      visit(cursor.value as T);
+      cursor.continue();
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function idbClear(store: StoreName): Promise<void> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORES[store].name, "readwrite");
+    tx.objectStore(STORES[store].name).clear();
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 export async function estimateStorage(): Promise<{ quota: number; usage: number; persisted: boolean }> {
   if (typeof navigator === "undefined" || !navigator.storage?.estimate) {
     return { quota: 0, usage: 0, persisted: false };

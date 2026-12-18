@@ -17,7 +17,7 @@ Open http://localhost:3000 in your browser. The app is iPad-first but works on a
 
 ## The booth, in one paragraph
 
-**One tap = one photo.** Tapping the shutter starts a visible timer (3 / 5 / 10 s, cycled from the pill beside it); the yellow ring drains around the button, the orb counts 3 → 2 → 1 (the last second runs tomato), and the photo is taken at zero. Tap again during the timer to cancel — nothing is taken. Auto set (the whole set from one tap) is opt-in and off by default. The shot pills are the real layout — one pill, that many cuts — and the camera window and the saved frame both keep the chosen shape's ratio (4:3 / 3:4 / 1:1), so what you see is what the strip crops. Shots stay in the reel if you leave; a draft in IndexedDB lets Home offer "Continue your last strip". A ↻ on any filled slot retakes just that photo. On Export the strip prints from a little counter machine: the ticket feeds out of the slot in ten printer steps while the image develops from grey into colour, settles, is released, and three stickers slap on (about 3.7 s, skippable, replayable — it never blocks Share / Save / Print, and with reduced motion it simply appears printed). Export can save the shots as a GIF. Event mode (Settings) resets the booth after 60 s idle and hides Projects and Settings behind a long-press on the wordmark. Photos never leave the device.
+**One tap = one photo.** Tapping the shutter starts a visible timer (3 / 5 / 10 s, cycled from the pill beside it); the yellow ring drains around the button, the orb counts 3 → 2 → 1 (the last second runs tomato), and the photo is taken at zero. Tap again during the timer to cancel — nothing is taken. Auto set (the whole set from one tap) is opt-in and off by default. The shot pills are the real layout — one pill, that many cuts — and the camera window and the saved frame both keep the chosen shape's ratio (4:3 / 3:4 / 1:1), so what you see is what the strip crops. Shots stay in the reel if you leave; a draft in IndexedDB lets Home offer "Continue your last strip". A ↻ on any filled slot retakes just that photo. On Export the strip prints from a little counter machine: the ticket feeds out of the slot in ten printer steps while the image develops from grey into colour, settles, is released, and three stickers slap on (about 3.7 s, skippable, replayable — it never blocks Share / Save / Print, and with reduced motion it simply appears printed). Export can save the shots as a GIF. Event mode (Settings) resets the booth after 60 s idle and hides Projects and Settings behind a long-press on the wordmark. Full screen is a button on Home (and in the event-mode staff card); with "Full screen" on in Settings, Start the booth enters it by itself — iPhone Safari has no Fullscreen API, so it shows an Add to Home Screen card instead. The zoom lock (Settings, default on) stops pinch and double-tap zoom, so the booth never drifts off screen; Studio keeps its own pinch for stickers. The Strip Wall can be turned off in Settings: finished strips are then kept nowhere (share or laptop-sync them before leaving), existing strips stay until deleted, and a strip reopened from the wall still updates in place. Photos never leave the device.
 
 ## What's in here
 
@@ -60,12 +60,14 @@ src/
     storage/idb.ts          # IndexedDB wrapper with migrations
     storage/projects.ts     # projects + photo blobs
     storage/prefs.ts        # localStorage prefs
-    session/autosave.ts     # saves a finished strip to the Projects wall
+    session/autosave.ts     # saves a finished strip to the Projects wall (skipped when the wall is off)
     session/draft.ts        # booth draft in IndexedDB + Home "Continue"
     exporter/index.ts       # PNG / JPEG / PDF + Web Share + 2-up print sheet
     exporter/gif.ts         # animated GIF of the shots (vendored gifenc)
     exporter/printSound.ts  # print-machine chirps + ding (WebAudio, tap-unlocked)
     session/kiosk.tsx       # event mode: 60 s idle reset
+    display/fullscreen.ts   # Fullscreen API helper (webkit prefix) + useFullscreen
+    display/DisplayController.tsx # zoom lock: iOS pinch, multi-touch, Ctrl+wheel and +/−/0
   store/session.ts          # Zustand: selection, shots, favourites, retake, history
   types/index.ts            # shared types from the asset pack JSON shapes
 

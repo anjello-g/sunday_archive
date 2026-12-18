@@ -97,6 +97,48 @@ console.log("sha256 png", createHash("sha256").update(png).digest("hex").slice(0
 
 // 7. Re-entering Export for the same strip must not add copies.
 await page.goto(`${BASE}/projects`, { waitUntil: "networkidle" });
+
+// 8. Strip Wall off (display & wall plan): the strip is kept nowhere on the
+//    iPad, but sync still delivers it — the export goes out under the ticket
+//    number as its id, since there is no project id. Different sample order,
+//    so this is a genuinely different strip for the receiver.
+await page.evaluate(() => localStorage.setItem("sunday:stripWallEnabled", "false"));
+await page.goto(`${BASE}/capture`, { waitUntil: "networkidle" });
+await page.evaluate(async () => {
+  const store = window.__sundayStore;
+  store.getState().resetSession();
+  const items = [];
+  for (let i = 0; i < 4; i += 1) {
+    const blob = await (await fetch(`/assets/samples/sample-${(i % 4) + 2}.jpg`)).blob();
+    const url = URL.createObjectURL(blob);
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    items.push({ img, width: img.naturalWidth, height: img.naturalHeight, blob });
+  }
+  store.setState({ shots: items, selection: [], favourites: [], shootCount: 4, retakeSlot: null, retakeFrom: null });
+});
+await page.waitForURL("**/pick", { timeout: 8000 });
+await page.getByRole("button", { name: /Auto-pick best 4/ }).click();
+await page.waitForTimeout(700);
+await page.getByRole("button", { name: /Looks good/ }).click();
+await page.waitForURL("**/studio", { timeout: 8000 });
+await page.getByRole("button", { name: "Done" }).click();
+await page.waitForURL("**/export", { timeout: 8000 });
+check("wall off: Export says Not kept", (await page.getByText("Not kept", { exact: false }).count()) >= 1);
+const saveStateOff = await page.evaluate(() => window.__sundayStore.getState().saveState);
+check("wall off: the save is skipped, not failed", saveStateOff === "skipped", `(${saveStateOff})`);
+const startedOff = Date.now();
+let filesOff = [];
+while (Date.now() - startedOff < 45000) {
+  filesOff = readdirSync(DIR).filter((f) => !f.startsWith("."));
+  if (filesOff.filter((f) => f.endsWith(".png")).length === 2 && filesOff.filter((f) => f.endsWith(".gif")).length === 2) break;
+  await page.waitForTimeout(500);
+}
+check(
+  "wall off: sync still delivers a second png and gif",
+  filesOff.filter((f) => f.endsWith(".png")).length === 2 && filesOff.filter((f) => f.endsWith(".gif")).length === 2,
+  `(${filesOff.join(", ")})`
+);
+
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log("local-sync: all checks passed");

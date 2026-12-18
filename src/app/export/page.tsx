@@ -248,18 +248,25 @@ export default function ExportPage() {
 
   // Laptop sync: once the strip is saved and the GIF has settled, render the
   // best PNG and hand it, with the GIF, to the sync queue. Off unless Settings
-  // turned it on; never blocks Share, Save or Print.
+  // turned it on; never blocks Share, Save or Print. With the Strip Wall off
+  // there is no project id — the ticket number is the one-visit export id, so
+  // sync keeps working for strips that are kept nowhere.
   const projectId = useSessionStore((s) => s.projectId);
+  const wallOn = usePref("stripWallEnabled", true);
   const syncOn = usePref("localSyncEnabled", false);
+  const syncId = projectId ?? (wallOn ? null : `export-${counterNo}`);
+  const saveReady = wallOn
+    ? saveState === "saved"
+    : saveState === "skipped" || saveState === "saved";
   const [syncFiles, setSyncFiles] = useState<SyncCandidate[] | null>(null);
   useEffect(() => {
-    if (!syncOn || saveState !== "saved" || !projectId || photos.length === 0) return;
+    if (!syncOn || !saveReady || !syncId || photos.length === 0) return;
     if (gifState !== "ready" && gifState !== "error") return;
     let cancelled = false;
     (async () => {
       const s = useSessionStore.getState();
       const out = await prepareSyncFiles({
-        exportId: projectId,
+        exportId: syncId,
         stem: `Sunday-${counterNo}`,
         options: {
           template: getTemplate(s.templateId),
@@ -276,8 +283,8 @@ export default function ExportPage() {
     return () => {
       cancelled = true;
     };
-  }, [syncOn, saveState, projectId, photos, gifState, gifFile, counterNo]);
-  const sync = useLocalSync(projectId, syncFiles);
+  }, [syncOn, saveReady, syncId, photos, gifState, gifFile, counterNo]);
+  const sync = useLocalSync(syncId, syncFiles);
 
   // Share the GIF: the share call is the first thing after the tap, with the
   // file already made and nothing but { files } (see lib/exporter/share.ts).
@@ -758,18 +765,28 @@ export default function ExportPage() {
 
             <LocalSyncStatus sync={sync} />
 
-            <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "360ms" } as CSSProperties}>
+            <div className="card anim-rise flex flex-col items-start gap-2 p-4" style={{ "--rise-delay": "360ms" } as CSSProperties} data-testid="wall-card">
               <h2 className="t-label">Strip Wall</h2>
-              <p className="t-stamp text-ink-soft">
-                {saveState === "saved"
-                  ? "Saved to your Strip Wall"
-                  : saveState === "failed"
-                  ? "Could not save to Strip Wall — use Save"
-                  : "Saving to your Strip Wall…"}
+              <p className="t-stamp text-ink-soft" data-testid="wall-card-text">
+                {saveState === "skipped"
+                  ? "Not kept — the Strip Wall was off at export."
+                  : !wallOn
+                    ? "Not kept — the Strip Wall is off in Settings."
+                    : saveState === "saved"
+                      ? "Saved to your Strip Wall"
+                      : saveState === "failed"
+                        ? "Could not save to Strip Wall — use Save"
+                        : "Saving to your Strip Wall…"}
               </p>
-              <Button variant="secondary" onClick={() => router.push("/projects")} className="w-full justify-center">
-                <FolderOpen size={18} aria-hidden /> Open your wall
-              </Button>
+              {wallOn ? (
+                <Button variant="secondary" onClick={() => router.push("/projects")} className="w-full justify-center">
+                  <FolderOpen size={18} aria-hidden /> Open your wall
+                </Button>
+              ) : (
+                <button type="button" className="btn-ghost" onClick={() => router.push("/settings")}>
+                  Turn on in Settings
+                </button>
+              )}
             </div>
           </div>
         </section>

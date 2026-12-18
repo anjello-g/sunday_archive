@@ -8,7 +8,9 @@ import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { DEFAULT_LAYOUT_FOR_CUTS, getSlots, getCutsForLayout } from "@/lib/layouts";
 import type { PhotoSource } from "@/lib/rendering/renderer";
 
-export type SaveState = "idle" | "saving" | "saved" | "failed";
+// "skipped": the Strip Wall is off, so the strip is kept nowhere (a strip
+// reopened from the wall still updates in place — see autosave.ts).
+export type SaveState = "idle" | "saving" | "saved" | "skipped" | "failed";
 
 export interface ProjectMeta {
   id: string;

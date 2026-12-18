@@ -1,7 +1,7 @@
 // Sunday Archive — projects store. Saves the working session to IndexedDB.
 // Photos are stored as Blobs in a separate store, referenced by id.
 
-import { idbPut, idbGet, idbAll, idbDelete, STORES } from "./idb";
+import { idbPut, idbGet, idbAll, idbEach, idbDelete, idbClear, STORES } from "./idb";
 import type { LayoutId, ShapeId, AnyElement } from "@/types";
 
 export interface SavedProject {
@@ -99,6 +99,23 @@ export async function deleteProject(id: string): Promise<void> {
     await Promise.all(project.photoIds.map((pid) => idbDelete(STORES.photos.name, pid)));
   }
   await idbDelete(STORES.projects.name, id);
+}
+
+/** "Delete all strips": empties the wall and every stored photo with it. */
+export async function deleteAllProjects(): Promise<void> {
+  await idbClear(STORES.projects.name);
+  await idbClear(STORES.photos.name);
+}
+
+/** What the wall holds: how many strips, and how much of it is photo blobs
+ *  (the by-far biggest cost — full-size JPEGs at quality 0.92). */
+export async function photosUsage(): Promise<{ strips: number; photoBytes: number }> {
+  const projects = await idbAll<SavedProject>(STORES.projects.name);
+  let photoBytes = 0;
+  await idbEach<SavedPhoto>(STORES.photos.name, (p) => {
+    photoBytes += p.blob?.size ?? 0;
+  });
+  return { strips: projects.length, photoBytes };
 }
 
 export async function getPhotoBlob(id: string): Promise<Blob | undefined> {

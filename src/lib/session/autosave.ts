@@ -10,6 +10,7 @@ import { getCutsForLayout, getCanvasForLayout } from "@/lib/layouts";
 import { getTemplate } from "@/lib/templates";
 import { renderToOffscreen, awaitFonts, type PhotoSource } from "@/lib/rendering/renderer";
 import { saveProject, type SavedProject } from "@/lib/storage/projects";
+import { getPref } from "@/lib/storage/prefs";
 import { clearDraft } from "@/lib/session/draft";
 import type { AnyElement, LayoutId, ShapeId } from "@/types";
 
@@ -63,6 +64,15 @@ export async function saveSessionProject(): Promise<SavedProject | null> {
   // One save at a time: a second call while the first is writing would add a
   // copy instead of updating the strip.
   if (saving) return null;
+  // The Strip Wall is off: nothing new is kept. A strip reopened from the
+  // wall still updates in place (same id, no new storage), so the wall never
+  // goes stale while it is off. The draft is cleared either way — no shots
+  // linger behind an unkept strip.
+  if (!getPref("stripWallEnabled", true) && !session.projectId) {
+    session.setSaveState("skipped");
+    void clearDraft();
+    return null;
+  }
   const cuts = getCutsForLayout(session.layoutId);
   const photos = session.photos.slice(0, cuts);
   if (photos.length === 0 || photos.every((p) => !p.img && !p.blob)) return null;

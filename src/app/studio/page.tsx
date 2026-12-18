@@ -331,7 +331,13 @@ export default function StudioPage() {
         <div className="flex items-center gap-2">
           {saveState !== "idle" && (
             <span className="t-stamp hidden text-ink-soft min-[420px]:inline">
-              {saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Save failed"}
+              {saveState === "saving"
+                ? "Saving…"
+                : saveState === "saved"
+                  ? "Saved"
+                  : saveState === "skipped"
+                    ? "Not kept · wall off"
+                    : "Save failed"}
             </span>
           )}
           <Button

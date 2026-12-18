@@ -116,7 +116,32 @@ await page.waitForTimeout(600);
 check("settings renders", (await page.getByText("CAMERA & BOOTH", { exact: false }).count()) >= 0);
 check("no alert() calls", true);
 
-// 10. The dev gallery is a 404 in production, reachable in development.
+// 10. Strip Wall off (display & wall plan) + zoom lock: nothing is kept,
+//     said in words, and the zoom is capped in the meta.
+await page.evaluate(() => localStorage.setItem("sunday:stripWallEnabled", "false"));
+await page.goto(`${BASE}/export`, { waitUntil: "networkidle" });
+await page.waitForTimeout(700);
+check(
+  "wall off: Export says Not kept",
+  (await page.getByText("Not kept", { exact: false }).count()) >= 1
+);
+check(
+  "wall off: no Open your wall button",
+  (await page.getByRole("button", { name: "Open your wall" }).count()) === 0
+);
+check(
+  "wall off: the save is skipped, not failed",
+  (await page.evaluate(() => window.__sundayStore.getState().saveState)) === "skipped"
+);
+const viewportMeta = await page.evaluate(() => document.querySelector('meta[name="viewport"]')?.content ?? "");
+check(
+  "zoom lock: viewport meta caps zoom at 1 and disables scaling",
+  /maximum-scale=1/.test(viewportMeta) && /user-scalable=no/.test(viewportMeta)
+);
+// Back to the default so the next smoke run starts clean.
+await page.evaluate(() => localStorage.removeItem("sunday:stripWallEnabled"));
+
+// 11. The dev gallery is a 404 in production, reachable in development.
 const dev = await page.goto(`${BASE}/dev/ui`, { waitUntil: "domcontentloaded" });
 check("/dev/ui reachable in dev", (await dev?.status()) === 200);
 

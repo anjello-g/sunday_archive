@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, FolderOpen, Settings } from "lucide-react";
 import { BoothWall } from "@/components/home/BoothWall";
+import { FullscreenButton } from "@/components/home/FullscreenButton";
 import { Button } from "@/components/ui/Button";
 import { IconLink } from "@/components/ui/IconLink";
 import { useSessionStore } from "@/store/session";
 import { usePref } from "@/lib/storage/prefs";
+import { enterFullscreen, isStandalone } from "@/lib/display/fullscreen";
+import { isIOS } from "@/lib/exporter/share";
+import { useHydrated } from "@/lib/useHydrated";
 import { clearDraft, loadDraft, restoreDraft, type Draft } from "@/lib/session/draft";
 
 // Home: the blue booth curtain (brief, Home). The wordmark in Display XL on two
@@ -25,6 +29,13 @@ export default function HomePage() {
   // Event mode: the wall and settings hide; a long-press on the wordmark
   // brings the staff links back for a few seconds.
   const kiosk = usePref("kioskMode", false);
+  // Full screen (display plan): offered where the API exists, started from
+  // the booth tap when the pref is on.
+  const fullscreenOnStart = usePref("fullscreenOnStart", false);
+  const hydrated = useHydrated();
+  // iPhone Safari has no Fullscreen API: the button is hidden there and this
+  // card says how to get full screen anyway (install the app).
+  const iphoneCard = hydrated && isIOS() && !isStandalone();
   const [staffOpen, setStaffOpen] = useState(false);
   const pressTimer = useRef<number | null>(null);
   const staffTimer = useRef<number | null>(null);
@@ -65,6 +76,8 @@ export default function HomePage() {
   }, []);
 
   const onStart = () => {
+    // Inside the tap: a browser only enters full screen from a user gesture.
+    if (fullscreenOnStart) void enterFullscreen();
     resetSession();
     void clearDraft();
     router.push("/select");
@@ -72,6 +85,7 @@ export default function HomePage() {
 
   const onContinue = async () => {
     if (!draft) return;
+    if (fullscreenOnStart) void enterFullscreen(); // same gesture rule as Start
     await restoreDraft(draft);
     router.push(draft.shots.length >= draft.shootCount ? "/pick" : "/capture");
   };
@@ -129,6 +143,14 @@ export default function HomePage() {
               </span>
             </button>
           )}
+          {iphoneCard && (
+            <div className="home-note-card anim-rise mt-5" data-testid="a2hs-card">
+              <span className="t-stamp">Full screen on iPhone</span>
+              <span className="text-sm text-ink-soft">
+                Safari cannot hide its own bars. In Safari: Share → Add to Home Screen, then open Sunday from the icon — it runs full screen.
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -138,12 +160,14 @@ export default function HomePage() {
       <header className="absolute right-5 top-5 z-20 flex gap-3 md:right-9 md:top-10 xl:right-12 xl:top-12">
         {!kiosk && (
           <>
+            <FullscreenButton />
             <IconLink href="/projects" label="Strip Wall" icon={FolderOpen} />
             <IconLink href="/settings" label="Settings" icon={Settings} />
           </>
         )}
         {kiosk && staffOpen && (
           <div className="staff-card anim-rise flex items-center gap-3 rounded-card border-2 border-ink bg-paper p-2 pr-3 shadow-paper">
+            <FullscreenButton />
             <IconLink href="/projects" label="Strip Wall" icon={FolderOpen} />
             <IconLink href="/settings" label="Settings" icon={Settings} />
           </div>

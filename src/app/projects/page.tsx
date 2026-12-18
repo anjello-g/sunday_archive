@@ -17,6 +17,7 @@ import {
   type SavedProject,
 } from "@/lib/storage/projects";
 import { loadProjectPhotos } from "@/lib/storage/projectPhotos";
+import { usePref, setPref } from "@/lib/storage/prefs";
 import { getTemplate } from "@/lib/templates";
 import { getCanvasForLayout } from "@/lib/layouts";
 import { useSessionStore } from "@/store/session";
@@ -299,6 +300,9 @@ export default function ProjectsPage() {
   const [loaded, setLoaded] = useState(false);
   const [sort, setSort] = useState<SortId>("newest");
   const [sheet, setSheet] = useState<SavedProject | null>(null);
+  // The wall can be off (Settings → Strip Wall): what hangs here still opens
+  // and can be deleted, but nothing new lands on it.
+  const wallOn = usePref("stripWallEnabled", true);
 
   const setTemplate = useSessionStore((s) => s.setTemplate);
   const setLayout = useSessionStore((s) => s.setLayout);
@@ -401,7 +405,25 @@ export default function ProjectsPage() {
 
         {!loaded && <p className="t-body px-5 md:px-9 xl:px-12">Reading the wall…</p>}
 
-        {loaded && projects.length === 0 && (
+        {loaded && !wallOn && (
+          <Card tape="mist" className="mx-auto mt-10 max-w-[460px] p-6 text-center" data-testid="wall-off-card">
+            <h2 className="t-h2">Strip Wall is off</h2>
+            <p className="t-body mt-3 text-ink-soft">
+              {projects.length > 0
+                ? `New strips are not kept. Your ${projects.length} strip${projects.length === 1 ? "" : "s"} stay${projects.length === 1 ? "s" : ""} until you delete them.`
+                : "New strips are not kept."}
+            </p>
+            <Button
+              className="mt-5"
+              data-testid="wall-turn-on"
+              onClick={() => setPref("stripWallEnabled", true)}
+            >
+              Turn on
+            </Button>
+          </Card>
+        )}
+
+        {loaded && projects.length === 0 && wallOn && (
           <Card tape="sun" className="mx-auto mt-10 max-w-[460px] p-6 text-center">
             <h2 className="t-h2">Nothing on the wall yet</h2>
             <p className="t-body mt-3 text-ink-soft">
