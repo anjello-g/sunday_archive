@@ -8,9 +8,18 @@ import { uploadRecord } from "./client";
 import { SyncError, type SyncCandidate, type SyncConfig, type SyncRecord } from "./types";
 
 const KEEP_DONE_MS = 7 * 24 * 3600 * 1000;
+// One file that cannot reach the laptop must not block the files behind it:
+// older exports made while the laptop was offline stay at the front of the
+// queue. A drain therefore stops only after several files in a row cannot be
+// sent — that means the laptop is really offline, not that one file is stuck.
+const UNREACHABLE_BUDGET = 2;
+// A drain can wedge when the phone is locked mid-upload: the tab is suspended
+// and the request never settles. After this long a new drain may take over.
+const DRAIN_STALE_MS = 180_000;
 const progress = new Map<string, number>();
 const listeners = new Set<() => void>();
 let draining = false;
+let drainingSince = 0;
 
 export function subscribeQueue(fn: () => void): () => void {
   listeners.add(fn);
@@ -53,10 +62,13 @@ export async function pruneDone(): Promise<void> {
   }
 }
 
-/** Sends every pending file, one at a time. Stops at the first unreachable error. */
+/** Sends every pending file, one at a time, oldest first. Stops after several
+ *  consecutive unreachable errors (the laptop is offline), not after the first. */
 export async function drain(cfg: SyncConfig): Promise<void> {
-  if (draining) return;
+  if (draining && Date.now() - drainingSince < DRAIN_STALE_MS) return;
   draining = true;
+  drainingSince = Date.now();
+  let unreachableRun = 0;
   try {
     const todo = (await idbAll<SyncRecord>("syncQueue")).filter((r) => r.state === "pending" || r.state === "uploading").sort((a, b) => a.createdAt - b.createdAt);
     for (const rec of todo) {
@@ -68,6 +80,7 @@ export async function drain(cfg: SyncConfig): Promise<void> {
           progress.set(rec.id, f);
           emit();
         });
+        unreachableRun = 0;
         // Acknowledged: the Blob is no longer needed.
         await idbPut<SyncRecord>("syncQueue", { ...rec, blob: null, state: "done", savedAs: res.savedAs, errorCode: undefined, errorMessage: undefined, attempts: rec.attempts + 1, updatedAt: Date.now() });
         progress.delete(rec.id);
@@ -79,7 +92,12 @@ export async function drain(cfg: SyncConfig): Promise<void> {
         await idbPut<SyncRecord>("syncQueue", { ...rec, state: unreachable ? "pending" : "failed", errorCode: e.code, errorMessage: e.message, attempts: rec.attempts + 1, updatedAt: Date.now() });
         progress.delete(rec.id);
         emit();
-        if (unreachable) break;
+        if (unreachable) {
+          unreachableRun += 1;
+          if (unreachableRun >= UNREACHABLE_BUDGET) break;
+        } else {
+          unreachableRun = 0;
+        }
       }
     }
   } finally {
