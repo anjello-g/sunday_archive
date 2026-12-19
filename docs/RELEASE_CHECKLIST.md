@@ -22,6 +22,22 @@ Before shipping a new version of Sunday Archive, walk through every item. Don't 
 - [ ] A 4×6 print on an AirPrint printer is correctly sized with no unexpected scaling.
 - [ ] Installed Home Screen app launches fullscreen and works offline after first load.
 
+## Camera (fix plan: first shot, quality, orientation)
+
+The code paths are checked headless (`checks/check_firstshot.mjs`, the Maximum
+case in `checks/check_camera.mjs`, `checks/check_orientation.mjs`). These rows
+are the on-device pass the fix plan asks for; `?debug=1` on the booth screen
+shows preview luma, frame size, resizes, saved-shot luma and the screen
+orientation.
+
+- [ ] First shot brightness: 10 fresh opens with an immediate first tap (timer at 3 s and at Off) — shot 1 within about 15% of shot 3's brightness in at least 9 of them; the shutter shows "warming up" only briefly and never hangs.
+- [ ] The dark-frame guard is invisible in a normal room: no double shutter flash, no repeated takes.
+- [ ] Maximum quality: the booth sheet's live line reports the camera's real size (e.g. 1080p–4K); saved photos are larger than Standard; no black or blank shots on iPad Safari (the encoder retries at 0.7x by itself); eight shots do not reload the tab.
+- [ ] Maximum quality: after leaving the booth, the camera is released after about 60 s (not 3 min); Standard keeps the 3 min warm-up.
+- [ ] Changing Camera quality while the camera is live restarts it without a second permission prompt.
+- [ ] Orientation: hold a sheet of paper with a large arrow pointing up in front of the camera, in all four orientations, in a Safari tab AND the Home Screen app — with `?debug=1`, record `screen.orientation.type`, the video size and the saved size. If a photo comes out turned, set Photo rotation in the booth sheet to the quarter-turn that fixes it (the escape hatch) and note the device + mode so the auto mapping can be corrected.
+- [ ] Phone-like framing (Maximum only): the preview and the saved photo show the same 3:4 window; the photo is framed like a phone photo.
+
 ## Editor
 
 - [ ] Drag, pinch, rotate, double-tap text, long-press all work with touch only.

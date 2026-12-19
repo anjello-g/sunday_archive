@@ -12,6 +12,7 @@ import {
   awaitImage,
   loadAssetImage,
   renderToOffscreen,
+  resolveStripElements,
 } from "@/lib/rendering/renderer";
 import { loadSamplePhotos } from "@/lib/rendering/samplePhotos";
 import { getTemplate } from "@/lib/templates";
@@ -104,7 +105,9 @@ function WallStrip({ spec, index }: { spec: StripSpec; index: number }) {
         await nextFrame();
         try {
           const photos = await loadSamplePhotos();
-          await awaitFonts(template.elements);
+          // The resolved set, so a strip-text caption's own characters load
+          // in the face that will draw them (fix plan item 3).
+          await awaitFonts(resolveStripElements(template));
           const assets = template.elements.flatMap((el) =>
             el.type === "sticker" || el.type === "frill" ? [el.asset] : []
           );

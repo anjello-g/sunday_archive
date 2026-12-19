@@ -36,7 +36,9 @@ await page.goto(`${BASE}/capture`, { waitUntil: "networkidle" });
 await page.waitForTimeout(900);
 await page.getByRole("button", { name: /Start 3 second timer/ }).click();
 check("shutter starts the timer", (await page.getByRole("button", { name: "Cancel timer" }).count()) === 1);
-await page.waitForTimeout(4200);
+// The booth now lets the exposure settle for up to 1.5 s before the capture
+// (fix plan item 1), so the photo can land well after the 3 s countdown.
+await page.waitForTimeout(6500);
 let shots = await page.evaluate(() => window.__sundayStore.getState().shots.length);
 check("one photo after one tap", shots === 1, `(shots=${shots})`);
 

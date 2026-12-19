@@ -29,8 +29,9 @@ import { ShutterButton } from "@/components/capture/ShutterButton";
 import { TimerPill } from "@/components/capture/TimerPill";
 import { BackdropPicker } from "@/components/select/BackdropPicker";
 import { flyThumb } from "@/lib/capture/flyThumb";
-import { blobToImage, captureShot, useCamera } from "@/lib/capture/useCamera";
-import { raiseForStill, waitForVideoWidth } from "@/lib/capture/lowPowerCamera";
+import { blobToImage, captureShot, rotationForShot, useCamera } from "@/lib/capture/useCamera";
+import { raiseForVisit, waitForVideoWidth } from "@/lib/capture/lowPowerCamera";
+import { blobLuma, sampleLuma, waitForStable } from "@/lib/capture/exposure";
 import { FILTERS, cssFilter } from "@/lib/capture/filters";
 import { playShutterClick, playTick } from "@/lib/capture/sound";
 import { BACKDROP_INK, BACKDROP_SURFACE, useBackdrop } from "@/lib/backdrop";
@@ -43,6 +44,12 @@ import { useDraftAutosave } from "@/lib/session/draft";
 const SHOT_OPTIONS = [1, 2, 3, 4, 6, 8];
 const COUNTDOWN_OPTIONS = [3, 5, 10, 0];
 const PAUSE_OPTIONS = [1, 3, 5, 10];
+
+// Dark-frame guard (fix plan item 1): a shot under 40 luma when the preview
+// was at least 40 levels brighter a moment before was probably grabbed inside
+// a camera resize — take it again. At most twice; a dark room stays dark.
+const DARK_SHOT_LUMA = 40;
+const DARK_PREVIEW_GAP = 40;
 
 // Pose prompts for the countdown chip (style plan research: the poses people
 // actually pull in four-cut booths). One per countdown, rotating with the
@@ -106,6 +113,10 @@ export default function CapturePage() {
   const filter = usePref("cameraFilter", "none");
   const mirrored = usePref("cameraMirrored", true);
   const kiosk = usePref("kioskMode", false);
+  // Camera quality / rotation / framing (fix plan items 2 and 4).
+  const cameraQuality = usePref("cameraQuality", "standard");
+  const cameraRotation = usePref("cameraRotation", "auto");
+  const phoneFraming = usePref("phoneFraming", false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const backdrop = useBackdrop();
@@ -119,10 +130,15 @@ export default function CapturePage() {
   const showFilter = mounted ? filter : "none";
   const showFraming = mounted ? framingGuide : true;
   const showBackdrop = mounted ? backdrop : "blue";
+  const showQuality = mounted ? cameraQuality : "standard";
+  const showPhoneFraming = mounted ? phoneFraming : false;
+  // The ?debug=1 panel (fix plan items 1 and 4): brightness, sizes and the
+  // screen orientation, for the on-device measurement pass.
+  const debugOn = mounted && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("debug");
   // The first-run coach mark lives until the first shot of the visit.
   const coachOpen = mounted && !getPref("coachSeen", false) && shots.length === 0;
 
-  const cam = useCamera({ mirror: showMirror });
+  const cam = useCamera({ mirror: showMirror, quality: showQuality, aspectRatio: shapeRatio });
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const flashRef = useRef<HTMLDivElement | null>(null);
   const [phase, setPhase] = useState<"idle" | "counting" | "shooting">("idle");
@@ -179,6 +195,95 @@ export default function CapturePage() {
     }
   }, [cam.stream]);
 
+  // Warm-up gate (fix plan item 1): the shutter waits for the camera's
+  // exposure to settle after a (re)start — usually a second or two, never an
+  // error state. Without it the first shot of a visit is the one taken on a
+  // camera that has just begun converging. The cleanup marks the next stream
+  // cold again.
+  const [warmedUp, setWarmedUp] = useState(false);
+  useEffect(() => {
+    if (!cam.stream) return;
+    let alive = true;
+    const v = videoRef.current;
+    if (!v) return;
+    void waitForStable(v).then(() => {
+      if (alive) setWarmedUp(true);
+    });
+    return () => {
+      alive = false;
+      setWarmedUp(false);
+    };
+  }, [cam.stream]);
+
+  // A slow sample of the preview brightness: the ?debug=1 panel shows it and
+  // the dark-frame guard compares the shot against it.
+  const previewLumaRef = useRef<number | null>(null);
+  const [previewLuma, setPreviewLuma] = useState<number | null>(null);
+  const [lastShotLuma, setLastShotLuma] = useState<number | null>(null);
+  useEffect(() => {
+    if (!cam.stream) return;
+    const id = window.setInterval(() => {
+      const v = videoRef.current;
+      if (!v) return;
+      previewLumaRef.current = sampleLuma(v);
+      setPreviewLuma(previewLumaRef.current);
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [cam.stream]);
+
+  // The frames' size (for the phone-like framing preview and the debug
+  // panel) and how often the camera was resized.
+  const [videoSize, setVideoSize] = useState({ w: 0, h: 0 });
+  const [resizeCount, setResizeCount] = useState(0);
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    let last = { w: v.videoWidth, h: v.videoHeight };
+    setVideoSize(last);
+    const onResize = () => {
+      const now = { w: v.videoWidth, h: v.videoHeight };
+      if (now.w === last.w && now.h === last.h) return;
+      last = now;
+      setVideoSize(now);
+      setResizeCount((c) => c + 1);
+    };
+    v.addEventListener("resize", onResize);
+    return () => v.removeEventListener("resize", onResize);
+  }, [cam.stream]);
+
+  // The screen orientation, kept current so turning the iPad mid-session
+  // never mixes sideways and upright photos in one strip (fix plan item 4).
+  const [orientation, setOrientation] = useState<{ type: string; angle: number }>({ type: "", angle: 0 });
+  useEffect(() => {
+    const read = () =>
+      setOrientation({
+        type: screen.orientation?.type ?? "",
+        angle: screen.orientation?.angle ?? 0,
+      });
+    read();
+    screen.orientation?.addEventListener("change", read);
+    window.addEventListener("orientationchange", read);
+    return () => {
+      screen.orientation?.removeEventListener("change", read);
+      window.removeEventListener("orientationchange", read);
+    };
+  }, []);
+
+  // A quality change while the camera is live stops the shared stream and
+  // starts it again at the new size (fix plan item 2).
+  const lastQuality = useRef<string | null>(null);
+  useEffect(() => {
+    if (!mounted) return;
+    if (lastQuality.current == null) {
+      lastQuality.current = cameraQuality;
+      return;
+    }
+    if (lastQuality.current === cameraQuality) return;
+    lastQuality.current = cameraQuality;
+    if (cam.status === "granted") void cam.restart();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the live camera is read on purpose; only a quality change restarts it
+  }, [mounted, cameraQuality, cam.status, cam.restart]);
+
   const flash = () => {
     const el = flashRef.current;
     if (!el) return;
@@ -190,22 +295,26 @@ export default function CapturePage() {
     });
   };
 
-  // One take: timer, flash, capture, and the shot drops into its slot.
-  // Resolves "cancelled" if the person cancelled during the timer, "pick" if
-  // this was a retake asked for from Pick, and "ok" otherwise.
+  // One take: warm-up, timer, flash, capture, and the shot drops into its
+  // slot. Resolves "cancelled" if the person cancelled during the timer,
+  // "pick" if this was a retake asked for from Pick, and "ok" otherwise.
   //
   // The still is a camera photo where the browser can take one (Chrome), and
-  // otherwise a frame of the preview. For the frame, the track is asked for
-  // its largest size while the timer runs, so the shot is taken at once and
-  // the preview goes back to 720p right after.
+  // otherwise a frame of the preview. The camera is raised ONCE for the visit
+  // (not per shot — the resize restarted iOS's exposure and darkened the
+  // first photo); it goes back to 720p when the person leaves the booth. The
+  // prefs are read at the moment of the shot so a change mid-session applies
+  // to the very next photo.
   const takeOne = useCallback(
     async (v: HTMLVideoElement, runId: number): Promise<"ok" | "cancelled" | "pick"> => {
       setRingKey((k) => k + 1);
       const track = cam.stream?.getVideoTracks()[0];
-      let releaseStill: (() => Promise<void>) | null = null;
-      if (countdownSeconds > 0 && track && track.readyState === "live" && !cam.canTakeStill) {
-        releaseStill = await raiseForStill(track);
-        await waitForVideoWidth(v, 1280, 800);
+      const quality = getPref("cameraQuality", "standard");
+      if (!cam.canTakeStill && quality === "standard" && track && track.readyState === "live") {
+        await raiseForVisit(track);
+        // Frames bigger than the preview take a moment to arrive; a camera
+        // that cannot go higher stays at its size until the wait gives up.
+        await waitForVideoWidth(v, 1920, 600);
       }
       try {
         // The pose chip for this countdown: the next prompt in the list,
@@ -220,10 +329,34 @@ export default function CapturePage() {
           await sleep(1000);
           if (runRef.current !== runId) return "cancelled";
         }
+        // The exposure can still be settling after the countdown (a resize,
+        // a light change): give it up to 1.5 s to hold still.
+        await waitForStable(v, { minMs: 0, timeoutMs: 1500 });
+        if (runRef.current !== runId) return "cancelled";
         setPhase("shooting");
         flash();
         if (soundOn) playShutterClick();
-        const blob = await captureShot(v, track, { mirror: showMirror, filter: showFilter, ratio: shapeRatio });
+        const shotOpts = {
+          mirror: showMirror,
+          filter: showFilter,
+          ratio: shapeRatio,
+          rotation: rotationForShot(v.videoWidth, v.videoHeight, getPref("cameraRotation", "auto")),
+          phoneFraming: getPref("phoneFraming", false),
+          quality,
+        };
+        let blob = await captureShot(v, track, shotOpts);
+        // Dark-frame guard: a shot much darker than the preview was a moment
+        // before was probably grabbed inside a resize — take another, at
+        // most twice. A genuinely dark room is stable and stays dark.
+        for (let retry = 0; retry < 2; retry++) {
+          const shotLuma = await blobLuma(blob);
+          setLastShotLuma(shotLuma);
+          const before = previewLumaRef.current;
+          if (shotLuma == null || shotLuma >= DARK_SHOT_LUMA || before == null || before < shotLuma + DARK_PREVIEW_GAP) break;
+          await sleep(400);
+          if (runRef.current !== runId) return "cancelled";
+          blob = await captureShot(v, track, shotOpts);
+        }
         const img = await blobToImage(blob);
         const store = useSessionStore.getState();
         const retake = store.retakeSlot;
@@ -244,7 +377,7 @@ export default function CapturePage() {
         if (!getPref("coachSeen", false)) setPref("coachSeen", true);
         return fromPick ? "pick" : "ok";
       } finally {
-        await releaseStill?.();
+        // The raised size stays for the visit; leaving the booth restores it.
       }
     },
     [cam.stream, cam.canTakeStill, countdownSeconds, showFilter, showMirror, soundOn, shapeRatio]
@@ -367,9 +500,11 @@ export default function CapturePage() {
   const hint =
     retakeSlot !== null
       ? `retaking slot ${retakeSlot + 1} · tap the shutter`
-      : countdownSeconds > 0
-        ? `tap the shutter · ${countdownSeconds}s timer`
-        : "tap the shutter";
+      : !warmedUp
+        ? "warming up…"
+        : countdownSeconds > 0
+          ? `tap the shutter · ${countdownSeconds}s timer`
+          : "tap the shutter";
   const shownHint = mounted ? hint : "tap the shutter";
 
   return (
@@ -527,6 +662,66 @@ export default function CapturePage() {
               </button>
             ))}
           </SettingRow>
+          <SettingRow
+            title="Camera quality"
+            hint="Sharper photos from the camera's largest size. The device runs warmer, uses more battery, and each photo takes more storage — a strip can hold 10–20 MB on the Strip Wall (it can be turned off in Settings)."
+          >
+            {(["standard", "max"] as const).map((q) => (
+              <button
+                key={q}
+                type="button"
+                className={`chip h-9 ${cameraQuality === q ? "chip-sun" : ""}`}
+                aria-pressed={cameraQuality === q}
+                onClick={() => {
+                  setPref("cameraQuality", q);
+                }}
+              >
+                {q === "standard" ? "Standard" : "Maximum"}
+              </button>
+            ))}
+          </SettingRow>
+          {showQuality === "max" && (
+            <>
+              <p className="t-stamp text-ink-soft" data-testid="camera-live-size">
+                {typeof cam.settings.width === "number" && typeof cam.settings.height === "number" && cam.settings.width > 0
+                  ? `Camera is giving ${cam.settings.width}x${cam.settings.height} (${((cam.settings.width * cam.settings.height) / 1e6).toFixed(1)} MP)`
+                  : "Camera size…"}
+              </p>
+              <SettingRow title="Phone-like framing" hint="Crop the wide iPad view to a phone-photo window. Only with Maximum quality; the saved photo is smaller.">
+                {[
+                  [true, "On"],
+                  [false, "Off"],
+                ].map(([value, label]) => (
+                  <button
+                    key={String(label)}
+                    type="button"
+                    className={`chip h-9 ${phoneFraming === value ? "chip-sun" : ""}`}
+                    aria-pressed={phoneFraming === value}
+                    onClick={() => {
+                      setPref("phoneFraming", value as boolean);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </SettingRow>
+            </>
+          )}
+          <SettingRow title="Photo rotation" hint="Photos come out turned on this iPad? Set the quarter-turn by hand.">
+            {(["auto", 0, 90, 180, 270] as const).map((r) => (
+              <button
+                key={String(r)}
+                type="button"
+                className={`chip h-9 ${cameraRotation === r ? "chip-sun" : ""}`}
+                aria-pressed={cameraRotation === r}
+                onClick={() => {
+                  setPref("cameraRotation", r);
+                }}
+              >
+                {r === "auto" ? "Auto" : `${r}°`}
+              </button>
+            ))}
+          </SettingRow>
           <div className="border-t border-dotted border-ink/25 pt-3">
             <BackdropPicker />
           </div>
@@ -581,18 +776,45 @@ export default function CapturePage() {
             className="cam-window relative rounded-[28px] bg-ink p-2 shadow-paper"
             style={{ aspectRatio: String(shapeRatio), "--cam-ratio": String(shapeRatio) } as CSSProperties}
           >
-            <video
-              ref={videoRef}
-              autoPlay
-              muted
-              playsInline
-              aria-label="Camera preview"
-              className="h-full w-full rounded-[22px] object-cover"
-              style={{
-                transform: showMirror ? "scaleX(-1)" : undefined,
-                filter: cssFilter(showFilter),
-              }}
-            />
+            {/* The preview shows exactly what the strip keeps: the shape's
+                crop of the frame. With phone-like framing on, the video is
+                scaled so the 3:4 window fills the bezel box — the same
+                pixels encodeShot saves. One <video> element in both modes:
+                remounting it would lose the attached stream. */}
+            {(() => {
+              const phoneCrop = showPhoneFraming && videoSize.w > videoSize.h;
+              return (
+                <div className={phoneCrop ? "absolute inset-2 overflow-hidden rounded-[22px]" : "contents"}>
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    aria-label="Camera preview"
+                    className={phoneCrop ? "rounded-[22px]" : "h-full w-full rounded-[22px] object-cover"}
+                    style={
+                      phoneCrop
+                        ? {
+                            position: "absolute",
+                            left: "50%",
+                            top: "50%",
+                            // The 3:4 portrait window's width fills the box,
+                            // so the whole frame is this much wider.
+                            width: `${(videoSize.w / ((videoSize.h * 3) / 4)) * 100}%`,
+                            height: "auto",
+                            maxWidth: "none",
+                            transform: `translate(-50%, -50%)${showMirror ? " scaleX(-1)" : ""}`,
+                            filter: cssFilter(showFilter),
+                          }
+                        : {
+                            transform: showMirror ? "scaleX(-1)" : undefined,
+                            filter: cssFilter(showFilter),
+                          }
+                    }
+                  />
+                </div>
+              );
+            })()}
             {/* Viewfinder corners; the face oval is optional. */}
             <div className="pointer-events-none absolute inset-2 rounded-[22px]" aria-hidden>
               <span className="framing-corner left-3 top-3 border-l-2 border-t-2" />
@@ -651,7 +873,13 @@ export default function CapturePage() {
             <span className="t-stamp opacity-80">tap again to cancel</span>
           )}
           {retakeSlot === null && phase === "idle" && !running && shots.length < shootCount && (
-            coachOpen ? (
+            // While the camera warms up the shutter cannot be tapped, so the
+            // warming hint stands in front of the coach mark.
+            !warmedUp ? (
+              <span className="t-stamp opacity-80" data-testid="warming-hint">
+                warming up…
+              </span>
+            ) : coachOpen ? (
               <span className="coach-mark anim-slap" style={{ "--slap-rotation": "-2deg" } as CSSProperties}>
                 tap once · smile once
               </span>
@@ -709,6 +937,7 @@ export default function CapturePage() {
             running={running}
             seconds={showCountdown}
             ringKey={ringKey}
+            warming={!warmedUp}
             disabled={!running && (phase === "shooting" || cam.status !== "granted")}
             onClick={() => void onShutter()}
           />
@@ -725,6 +954,25 @@ export default function CapturePage() {
           </div>
         </div>
       </div>
+
+      {/* ?debug=1 (fix plan items 1 and 4): the on-device measurement panel —
+          preview brightness, frame size, resizes, the saved shot's
+          brightness, the screen orientation. iPad has no console. */}
+      {debugOn && (
+        <div
+          data-testid="debug-panel"
+          className="fixed bottom-2 left-2 z-40 max-w-[260px] rounded-xl bg-ink/90 p-2 font-mono text-[10px] leading-4 text-paper"
+        >
+          <div>preview luma {previewLuma == null ? "?" : previewLuma.toFixed(1)}</div>
+          <div>
+            video {videoSize.w}x{videoSize.h} · resizes {resizeCount}
+          </div>
+          <div>shot luma {lastShotLuma == null ? "?" : lastShotLuma.toFixed(1)}</div>
+          <div>
+            screen {orientation.type || "?"} {orientation.angle}° · warm {warmedUp ? "yes" : "no"} · {showQuality}
+          </div>
+        </div>
+      )}
     </main>
   );
 }

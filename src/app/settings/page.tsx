@@ -16,6 +16,7 @@ import { usePref, setPref } from "@/lib/storage/prefs";
 import { estimateStorage, requestPersistence } from "@/lib/storage/idb";
 import { deleteAllProjects, photosUsage } from "@/lib/storage/projects";
 import { LocalSyncCard } from "@/components/settings/LocalSyncCard";
+import { StripTextCard } from "@/components/settings/StripTextCard";
 
 const COUNTDOWN_OPTIONS = [3, 5, 10, 0];
 const PAUSE_OPTIONS = [1, 3, 5];
@@ -69,6 +70,7 @@ export default function SettingsPage() {
   const soundOn = usePref("soundOn", false);
   const framingGuide = usePref("framingGuide", true);
   const kiosk = usePref("kioskMode", false);
+  const cameraQuality = usePref("cameraQuality", "standard");
   const fullscreenStart = usePref("fullscreenOnStart", false);
   const zoomLock = usePref("zoomLock", true);
   const wallOn = usePref("stripWallEnabled", true);
@@ -81,6 +83,7 @@ export default function SettingsPage() {
   const showFraming = mounted ? framingGuide : true;
   const showMirror = mounted ? mirror : true;
   const showKiosk = mounted ? kiosk : false;
+  const showQuality = mounted ? cameraQuality : "standard";
   const showFullscreenStart = mounted ? fullscreenStart : false;
   const showZoomLock = mounted ? zoomLock : true;
   const showWallOn = mounted ? wallOn : true;
@@ -244,6 +247,27 @@ export default function SettingsPage() {
               </Option>
             </SettingRow>
             <SettingRow
+              title="Camera quality"
+              hint="Maximum asks the camera for its largest size: sharper photos, but a warmer device, more battery, and 3–5 MB per photo (10–20 MB a strip on the Strip Wall — it can be turned off in Settings below)."
+            >
+              <Option
+                active={showQuality === "standard"}
+                onClick={() => {
+                  setPref("cameraQuality", "standard");
+                }}
+              >
+                Standard
+              </Option>
+              <Option
+                active={showQuality === "max"}
+                onClick={() => {
+                  setPref("cameraQuality", "max");
+                }}
+              >
+                Maximum
+              </Option>
+            </SettingRow>
+            <SettingRow
               title="Event mode"
               hint="Resets after 60 s idle; Projects and Settings hide behind a long-press on the wordmark."
             >
@@ -296,6 +320,9 @@ export default function SettingsPage() {
             </section>
 
             <LocalSyncCard />
+
+            {/* Strip text (fix plan item 3): one footer line on every style. */}
+            <StripTextCard />
 
             {/* Display & wall: full screen, zoom lock, the Strip Wall. */}
             <section

@@ -4,8 +4,8 @@ Sunday Archive is local-first. **Your photos stay on your device.**
 
 ## What we store
 
-- **IndexedDB** holds your saved projects and the JPEG photo blobs they contain. This storage lives in your browser, on your device. The Strip Wall can be turned off in Settings: finished strips are then kept nowhere (share them or send them to the laptop before leaving Export), and anything already on the wall stays until you delete it.
-- **localStorage** holds small preferences only: whether the camera preview is mirrored, the countdown length, the last layout and template you used, and the display choices (full screen on start, zoom lock, Strip Wall on/off).
+- **IndexedDB** holds your saved projects and the JPEG photo blobs they contain. This storage lives in your browser, on your device. The Strip Wall can be turned off in Settings: finished strips are then kept nowhere (share them or send them to the laptop before leaving Export), and anything already on the wall stays until you delete it. With **Camera quality** set to Maximum, each photo is roughly 3–5 MB instead of ~0.5 MB (a strip then holds 10–20 MB); the storage card in Settings shows the real count and size.
+- **localStorage** holds small preferences only: whether the camera preview is mirrored, the countdown length, the last layout and template you used, the display choices (full screen on start, zoom lock, Strip Wall on/off), the camera quality/rotation/framing, and your strip-text line.
 - **Cache Storage** (the service worker) holds the app shell and built-in assets (templates, patterns, stickers, frills, fonts) so the app starts offline. **No user photo is ever cached.**
 
 ## What leaves the device

@@ -14,8 +14,10 @@ import type {
   ImageElement,
   PhotoGrade,
   Family,
+  TemplateFile,
 } from "@/types";
 import { familyOf, photoGradeOf } from "@/lib/templates";
+import { applyFooterText, footerSettingsFromPrefs } from "@/lib/templates/footerText";
 import type { PhotoSource, RenderOptions } from "./types";
 import {
   drawBackground,
@@ -52,6 +54,40 @@ const FAMILY_RADIUS: Record<Family, number> = {
   holiday: 12,
 };
 
+/**
+ * The element set a render will draw: the template merged with the person's
+ * edits (the same merge renderStrip does) with the strip-text setting applied
+ * to the lines they have not edited. Callers that load fonts before drawing
+ * pass this to awaitFonts, so the caption's own characters (Hangul, emoji)
+ * load in the face that will draw them.
+ */
+export function resolveStripElements(
+  template: TemplateFile,
+  elementsOverride?: AnyElement[]
+): AnyElement[] {
+  const overrides = elementsOverride ?? [];
+  const merged: AnyElement[] = [];
+  const seen = new Set<string>();
+  for (const el of template.elements) {
+    const ov = overrides.find((o) => o.id === el.id);
+    if (ov) {
+      merged.push(ov);
+      seen.add(ov.id);
+    } else {
+      merged.push(el);
+    }
+  }
+  for (const ov of overrides) {
+    if (!seen.has(ov.id)) merged.push(ov);
+  }
+  return applyFooterText(
+    merged,
+    template,
+    footerSettingsFromPrefs(),
+    new Set(overrides.map((o) => o.id))
+  );
+}
+
 // The single renderer entry point. Both the studio preview and the export
 // pipeline call this with the same options. Returns nothing.
 export function renderStrip(
@@ -77,21 +113,11 @@ export function renderStrip(
   // (Previously the studio passed mergedElements but export passed only
   // overrides, which meant template stickers/text/frills were missing from
   // the exported file.)
-  const overrides = elementsOverride ?? [];
-  const elements: AnyElement[] = [];
-  const seen = new Set<string>();
-  for (const el of template.elements) {
-    const ov = overrides.find((o) => o.id === el.id);
-    if (ov) {
-      elements.push(ov);
-      seen.add(ov.id);
-    } else {
-      elements.push(el);
-    }
-  }
-  for (const ov of overrides) {
-    if (!seen.has(ov.id)) elements.push(ov);
-  }
+  //
+  // The strip-text setting (fix plan item 3) is applied here too, on the
+  // lines the person has not edited — an edit made in Studio always wins,
+  // and a frozen caption on a saved strip IS such an edit.
+  const elements = resolveStripElements(template, elementsOverride);
 
   // Background: if the editor stored a "__background__" override element
   // (created by the Studio Background panel), use its base + overlays instead

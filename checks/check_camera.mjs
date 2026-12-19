@@ -165,6 +165,88 @@ check(sheet.xVisible, "settings sheet: the X stays on screen on a phone");
 check(sheet.bodyScrolls, "settings sheet: body scrolls when taller than the screen");
 await page.locator(".sheet-head button").click();
 
+// Standard (the default): the framing row is not offered, and a quality
+// change while the camera is live restarts the stream at the new size.
+check((await page.getByText("Phone-like framing").count()) === 0, "Standard: no phone-like framing row");
+await page.getByRole("button", { name: "Shooting settings" }).click();
+await page.waitForTimeout(300);
+const asksBefore2 = await page.evaluate(() => window.__streams.length);
+await page.getByRole("button", { name: "Maximum" }).click();
+await page.waitForFunction(
+  () => window.__streams.length > 0 && [...window.__streams.at(-1).getTracks()].every((t) => t.readyState === "live"),
+  null,
+  { timeout: 20000 }
+);
+const asksAfter2 = await page.evaluate(() => window.__streams.length);
+check(asksAfter2 > asksBefore2, "changing the quality live restarts the stream", `${asksBefore2} → ${asksAfter2}`);
+await page.waitForFunction(() => {
+  const v = document.querySelector("video");
+  const t = v?.srcObject?.getVideoTracks?.()[0];
+  return !!t && t.readyState === "live" && v.videoWidth > 0;
+}, null, { timeout: 20000 });
+const afterMax = await page.evaluate(() => {
+  const v = document.querySelector("video");
+  const t = v?.srcObject?.getVideoTracks?.()[0];
+  return t ? t.getSettings() : {};
+});
+check((afterMax.width ?? 0) >= 1920, "the restarted stream runs at the larger size", `${afterMax.width}x${afterMax.height}`);
+
+// The context (and its kept-warm camera) must be let go before the Maximum
+// page opens: the fake camera is one device for the whole browser, and a
+// stream held at 720p would clamp the next context's request.
+await context.close();
+
+// Maximum quality (fix plan item 2): with the pref on, the camera starts at
+// the largest size the device offers and the booth sheet shows it. The
+// framing and rotation rows only appear in this mode / in the sheet.
+{
+  const maxContext = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ["camera"] });
+  await maxContext.addInitScript(() => {
+    window.__streams = [];
+    const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      const stream = await gum(constraints);
+      window.__streams.push(stream);
+      return stream;
+    };
+    localStorage.setItem("sunday:cameraQuality", '"max"');
+  });
+  const maxPage = await maxContext.newPage();
+  await maxPage.goto(`${BASE}/capture`);
+  await maxPage.waitForFunction(() => {
+    const v = document.querySelector("video");
+    return !!v && v.srcObject !== null && v.videoWidth > 0;
+  }, null, { timeout: 20000 });
+  const maxSettings = await maxPage.evaluate(() => {
+    const v = document.querySelector("video");
+    return v.srcObject.getVideoTracks()[0].getSettings();
+  });
+  check(
+    (maxSettings.width ?? 0) >= 1920 && (maxSettings.height ?? 0) >= 1080,
+    "Maximum: the camera runs at its largest size",
+    `${maxSettings.width}x${maxSettings.height}`
+  );
+  await maxPage.getByRole("button", { name: "Shooting settings" }).click();
+  await maxPage.waitForTimeout(400);
+  const sizeLine = (await maxPage.getByTestId("camera-live-size").textContent()).trim();
+  check(
+    /^Camera is giving \d+x\d+ \(\d+(\.\d+)? MP\)$/.test(sizeLine),
+    "Maximum: the sheet shows the live camera size",
+    sizeLine
+  );
+  check(
+    (await maxPage.getByText("Phone-like framing").count()) === 1,
+    "Maximum: the phone-like framing row is offered"
+  );
+  check(
+    (await maxPage.getByText("Photo rotation").count()) === 1,
+    "the photo rotation escape hatch is in the sheet"
+  );
+  const maxQuality = await maxPage.getByRole("button", { name: "Maximum" }).count();
+  check(maxQuality === 1, "Maximum: the quality row reads back as selected");
+  await maxContext.close();
+}
+
 await browser.close();
 console.log(failed ? `camera checks: ${failed} failed` : "camera checks: all passed");
 process.exit(failed ? 1 : 0);

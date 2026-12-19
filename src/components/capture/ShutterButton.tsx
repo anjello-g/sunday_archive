@@ -18,11 +18,14 @@ interface ShutterButtonProps {
   seconds: number;
   /** Changes on every new countdown so the ring restarts. */
   ringKey: number;
+  /** The camera's exposure is still settling after a start (fix plan item
+   *  1): the shutter waits, showing "warming up". Not an error state. */
+  warming?: boolean;
   disabled?: boolean;
   onClick: () => void;
 }
 
-export function ShutterButton({ phase, running, seconds, ringKey, disabled, onClick }: ShutterButtonProps) {
+export function ShutterButton({ phase, running, seconds, ringKey, warming, disabled, onClick }: ShutterButtonProps) {
   const counting = phase === "counting" && seconds > 0;
   const label = running
     ? "Stop shooting"
@@ -30,9 +33,11 @@ export function ShutterButton({ phase, running, seconds, ringKey, disabled, onCl
       ? "Cancel timer"
       : phase === "shooting"
         ? "Shooting"
-        : seconds > 0
-          ? `Start ${seconds} second timer`
-          : "Take a shot";
+        : warming
+          ? "Warming up"
+          : seconds > 0
+            ? `Start ${seconds} second timer`
+            : "Take a shot";
   return (
     <span className="shutter-wrap">
       <svg className="shutter-ring" viewBox="0 0 100 100" aria-hidden>
@@ -56,7 +61,7 @@ export function ShutterButton({ phase, running, seconds, ringKey, disabled, onCl
         }`}
         aria-label={label}
         onClick={onClick}
-        disabled={disabled}
+        disabled={disabled || warming}
       >
         {running ? (
           <Square size={24} strokeWidth={1.75} aria-hidden />

@@ -21,7 +21,7 @@ import { usePref, setPref } from "@/lib/storage/prefs";
 import { getTemplate } from "@/lib/templates";
 import { getCanvasForLayout } from "@/lib/layouts";
 import { useSessionStore } from "@/store/session";
-import { awaitFonts, awaitImage, loadAssetImage, renderToOffscreen } from "@/lib/rendering/renderer";
+import { awaitFonts, awaitImage, loadAssetImage, renderToOffscreen, resolveStripElements } from "@/lib/rendering/renderer";
 
 // Strip Wall (route /projects): a wall of strips on cloud paper. Masonry, every
 // strip taped with a small tape piece and tilted up to 3 degrees, sort chips
@@ -113,7 +113,9 @@ function LiveThumb({ project }: { project: SavedProject }) {
       try {
         const template = getTemplate(project.templateId);
         const photos = await loadProjectPhotos(project);
-        await awaitFonts(template.elements);
+        // The resolved set (template + saved edits + strip text), so the
+        // caption's own characters load in the face that draws them.
+        await awaitFonts(resolveStripElements(template, project.elementOverrides));
         const assets = template.elements.flatMap((el) =>
           el.type === "sticker" || el.type === "frill" ? [el.asset] : []
         );

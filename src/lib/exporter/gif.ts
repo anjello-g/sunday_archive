@@ -11,6 +11,7 @@
 import { GIFEncoder, quantize, applyPalette } from "./vendor/gifenc.js";
 import { awaitFonts, getCSSFont, loadAssetImage, awaitImage } from "@/lib/rendering/renderer";
 import { drawBackground } from "@/lib/rendering/draw";
+import { footerSettingsFromPrefs, FOOTER_TEXT_MAX } from "@/lib/templates/footerText";
 import type { PhotoSource } from "@/lib/rendering/renderer";
 import type { TemplateFile } from "@/types";
 
@@ -53,6 +54,12 @@ export async function renderShotGif(
     : forward;
 
   await awaitFonts();
+  // The handwritten stamp: the strip-text setting's words when it is on
+  // (fix plan item 3), else the app's own name. The stamp's own characters
+  // must load in the face that will draw them.
+  const footer = footerSettingsFromPrefs();
+  const stampText = footer.on ? footer.text.trim().slice(0, FOOTER_TEXT_MAX) || "sunday archive" : "sunday archive";
+  await awaitFonts([{ id: "gif-stamp", type: "text", text: stampText, fontFamily: "Gaegu", fontWeight: 700 }]);
 
   // Theme: the template's background, and up to two of its stickers as
   // charms on the polaroid. Preloaded once; a sticker that fails to load is
@@ -154,8 +161,14 @@ export async function renderShotGif(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#2B2724";
-    ctx.font = `700 ${Math.round(cardW / 12)}px ${getCSSFont("Gaegu")}`;
-    ctx.fillText("sunday archive", 0, cardHeight / 2 - FRAME_BOTTOM / 2 - 2);
+    // The stamp shrinks to fit the card, the way the strip planner shrinks a
+    // line to its band — up to 32 characters still read at card width.
+    let stampSize = Math.round(cardW / 12);
+    ctx.font = `700 ${stampSize}px ${getCSSFont("Gaegu")}`;
+    const stampWidth = ctx.measureText(stampText).width;
+    if (stampWidth > cardW * 0.88) stampSize = Math.max(10, Math.round((stampSize * cardW * 0.88) / stampWidth));
+    ctx.font = `700 ${stampSize}px ${getCSSFont("Gaegu")}`;
+    ctx.fillText(stampText, 0, cardHeight / 2 - FRAME_BOTTOM / 2 - 2);
     ctx.fillStyle = "#8A8272";
     ctx.font = `500 ${Math.max(11, Math.round(cardW / 30))}px ${getCSSFont("DM Mono")}`;
     ctx.fillText(date, 0, cardHeight / 2 - FRAME_BOTTOM / 4 + 8);

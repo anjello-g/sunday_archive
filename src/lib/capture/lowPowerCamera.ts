@@ -3,9 +3,35 @@
 // Before: 1920x1080 at the camera's default 30 fps for as long as the booth
 // was open, and the camera kept running after a switch to another app. The
 // live preview needs far less than that; only the still needs detail.
+//
+// Camera quality (fix plan item 2): "standard" keeps the 720p/24 preview and
+// raises the track just for a shot; "max" starts the camera at the largest
+// size it offers and keeps it there, which also removes the resize that
+// restarted the exposure on Safari (fix plan item 1).
 
-/** The live preview: 1280x720 at 24 fps. The still is taken separately. */
-export function previewConstraints(facingMode: "user" | "environment" | undefined): MediaTrackConstraints {
+export type CameraQuality = "standard" | "max";
+
+/** The live preview: 1280x720 at 24 fps in Standard. In Maximum the preview
+ *  asks for the camera's largest size at 30 fps and, where the shape knows
+ *  its ratio, for a mode of that aspect — a 4:3 mode keeps more usable
+ *  pixels than cropping a 16:9 one. */
+export function previewConstraints(
+  facingMode: "user" | "environment" | undefined,
+  quality: CameraQuality = "standard",
+  aspectRatio?: number
+): MediaTrackConstraints {
+  if (quality === "max") {
+    const c: MediaTrackConstraints = {
+      facingMode,
+      width: { ideal: 4096 },
+      height: { ideal: 3072 },
+      frameRate: { ideal: 30, max: 30 },
+    };
+    if (aspectRatio && Number.isFinite(aspectRatio)) {
+      (c as MediaTrackConstraintSet).aspectRatio = { ideal: aspectRatio };
+    }
+    return c;
+  }
   return {
     facingMode,
     width: { ideal: 1280, max: 1920 },
@@ -14,7 +40,13 @@ export function previewConstraints(facingMode: "user" | "environment" | undefine
   };
 }
 
-type ImageCaptureLike = new (track: MediaStreamTrack) => { takePhoto(): Promise<Blob> };
+type ImageCaptureLike = new (track: MediaStreamTrack) => {
+  takePhoto(options?: { imageWidth?: number; imageHeight?: number }): Promise<Blob>;
+  getPhotoCapabilities?: () => Promise<{
+    imageWidth?: { max?: number; min?: number; step?: number };
+    imageHeight?: { max?: number; min?: number; step?: number };
+  }>;
+};
 
 /** Whether the browser can take a full-size still next to the preview. */
 export function hasImageCapture(): boolean {
@@ -26,11 +58,26 @@ export function hasImageCapture(): boolean {
  * capture where it exists (Chrome on Android, Chrome on a computer), else
  * null and the caller takes a frame from the preview video. Safari on iPhone
  * and iPad has no ImageCapture, so the frame grab is the usual path there.
+ * In Maximum the photo asks for the camera's largest still size.
  */
-export async function takeStill(track: MediaStreamTrack): Promise<Blob | null> {
+export async function takeStill(track: MediaStreamTrack, quality: CameraQuality = "standard"): Promise<Blob | null> {
   const IC = (window as unknown as { ImageCapture?: ImageCaptureLike }).ImageCapture;
   if (!IC) return null;
   try {
+    const capture = new IC(track);
+    if (quality === "max" && typeof capture.getPhotoCapabilities === "function") {
+      try {
+        const caps = await capture.getPhotoCapabilities();
+        const w = caps?.imageWidth?.max;
+        const h = caps?.imageHeight?.max;
+        if (w && h) {
+          const blob = await capture.takePhoto({ imageWidth: w, imageHeight: h });
+          if (blob && blob.size > 0) return blob;
+        }
+      } catch {
+        // No photo capabilities on this browser: the plain call below.
+      }
+    }
     const blob = await new IC(track).takePhoto();
     return blob && blob.size > 0 ? blob : null;
   } catch {
@@ -38,28 +85,84 @@ export async function takeStill(track: MediaStreamTrack): Promise<Blob | null> {
   }
 }
 
+// Resize once, not every shot (fix plan item 1): raising the camera for every
+// take restarted iOS's capture pipeline and its auto exposure — the most
+// likely cause of the dark first shot. The track is raised on the first tap
+// of a visit and stays up; it goes back to the low-power size when the person
+// leaves the booth. In Maximum the stream already runs at its largest size,
+// so there is nothing to raise or restore.
+let raisedForVisit = false;
+
+/** The low-power preview size, to restore after a visit. */
+function previewRestoreConstraints(): MediaTrackConstraintSet {
+  const preview = previewConstraints(undefined, "standard");
+  return { width: preview.width, height: preview.height, frameRate: preview.frameRate };
+}
+
 /**
- * Without ImageCapture the still is a frame of the preview, so the track is
- * asked for its largest size for the shot and returned to the low-power
- * size afterwards. Returns a function that restores the preview. Any
- * refusal (a camera that cannot change size) leaves things as they are.
+ * Raise the track to its shot size once per visit (the frame-grab path,
+ * Safari). Idempotent: the second call does nothing. Any refusal (a camera
+ * that cannot change size) leaves things as they are.
  */
-export async function raiseForStill(track: MediaStreamTrack): Promise<() => Promise<void>> {
-  const preview = previewConstraints(undefined);
-  const restore = async () => {
-    try {
-      await track.applyConstraints({ width: preview.width, height: preview.height, frameRate: preview.frameRate });
-    } catch {
-      // The camera keeps the size it has.
-    }
-  };
-  if (track.getCapabilities && !(track.getCapabilities().width ?? 0)) return restore;
+export async function raiseForVisit(track: MediaStreamTrack): Promise<void> {
+  if (raisedForVisit) return;
+  if (track.getCapabilities && !(track.getCapabilities().width ?? 0)) return;
   try {
     await track.applyConstraints({ width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 24 } });
   } catch {
     // Keep the preview size; the frame is taken from it.
   }
-  return restore;
+  raisedForVisit = true;
+}
+
+/** Back to the low-power preview, when the person leaves the booth. */
+export async function restoreAfterVisit(track: MediaStreamTrack | undefined): Promise<void> {
+  if (!raisedForVisit || !track || track.readyState !== "live") return;
+  raisedForVisit = false;
+  try {
+    await track.applyConstraints(previewRestoreConstraints());
+  } catch {
+    // The camera keeps the size it has.
+  }
+}
+
+/** Forget a raise for a track that is gone (a new visit re-raises anyway). */
+export function resetRaisedForVisit(): void {
+  raisedForVisit = false;
+}
+
+/**
+ * Ask for continuous auto exposure where the browser exposes the control
+ * (Chrome on Android and computers). Safari ignores it, so this is a bonus.
+ */
+export async function tryContinuousExposure(track: MediaStreamTrack): Promise<void> {
+  try {
+    const caps = (track.getCapabilities?.() ?? {}) as { exposureMode?: string[] };
+    if (!caps.exposureMode?.includes("continuous")) return;
+    await track.applyConstraints({
+      advanced: [{ exposureMode: "continuous" } as MediaTrackConstraintSet],
+    });
+  } catch {
+    // Not supported on this browser; the camera keeps its own exposure.
+  }
+}
+
+/**
+ * In Maximum, after the grant, apply the real maximum if the browser gave
+ * less than the camera offers (an "ideal" ask is a wish, not a command).
+ */
+export async function applyRealMax(track: MediaStreamTrack): Promise<void> {
+  try {
+    const caps = (track.getCapabilities?.() ?? {}) as { width?: { max?: number }; height?: { max?: number } };
+    const s = track.getSettings();
+    const wantW = caps.width?.max;
+    const wantH = caps.height?.max;
+    if (!wantW || !wantH) return;
+    if ((s.width ?? 0) >= wantW && (s.height ?? 0) >= wantH) return;
+    await track.applyConstraints({ width: { ideal: wantW }, height: { ideal: wantH } });
+  } catch {
+    // The browser gave what it gave; that is what the booth shows.
+  }
 }
 
 /** Wait for the video to show frames of at least this width, or give up. */

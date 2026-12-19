@@ -21,6 +21,23 @@ export interface Prefs {
   framingGuide: boolean; // face-oval guide in the booth (default on)
   cameraFilter: BoothFilter; // look chosen before shooting
   coachSeen: boolean; // the first-run "tap once · smile once" sticker
+  // Camera quality (fix plan item 2): "standard" keeps the 720p preview /
+  // 1600 px cap of today; "max" asks the camera for its largest size and
+  // drops the cap (bigger, warmer, more storage per photo).
+  cameraQuality: "standard" | "max";
+  // Photo rotation (fix plan item 4): "auto" derives it from the screen
+  // orientation; a fixed value is the escape hatch for an iPad that
+  // delivers turned frames anyway.
+  cameraRotation: "auto" | 0 | 90 | 180 | 270;
+  // Phone-like framing (fix plan item 4, Reading B): crop a landscape frame
+  // to a 3:4 portrait window first, so an iPad photo is framed like a phone
+  // photo. Only offered with cameraQuality "max" (the window is small).
+  phoneFraming: boolean;
+  // Strip text (fix plan item 3): one footer line on every style. Off (the
+  // default) means every style keeps its own words.
+  footerTextOn: boolean;
+  footerText: string; // up to 32 characters; {{date}} inserts today's date
+  footerKeepDate: boolean; // keep the style's own date line (default on)
   kioskMode: boolean; // event mode: idle reset + hidden Projects/Settings
   lastLayoutId?: string;
   lastTemplateId?: string;

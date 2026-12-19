@@ -44,7 +44,9 @@ async function tapChip(rowTitle, chipLabel) {
       const rowList = [...document.querySelectorAll("div")].filter((d) =>
         String(d.className).includes("justify-between")
       );
-      const row = rowList.find((r) => r.textContent.includes(title));
+      // Match the row by its TITLE (the first <p>), not by textContent: a
+      // hint can mention another row's name.
+      const row = rowList.find((r) => (r.querySelector("p")?.textContent || "") === title);
       const chip = [...row.querySelectorAll("button")].find((b) => b.textContent.trim() === label);
       chip.click();
     },

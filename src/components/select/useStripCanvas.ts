@@ -14,7 +14,9 @@ import {
   awaitImage,
   loadAssetImage,
   renderToOffscreen,
+  resolveStripElements,
 } from "@/lib/rendering/renderer";
+import { usePref } from "@/lib/storage/prefs";
 import { loadSamplePhotos } from "@/lib/rendering/samplePhotos";
 import { getCanvasForLayout, getSlots } from "@/lib/layouts";
 import { enqueueRender } from "@/lib/rendering/renderQueue";
@@ -50,8 +52,15 @@ export function useStripCanvas({ template, layoutId, shapeId, canvasRef, boxRef 
   const [state, setState] = useState<{ drawnKey: string | null }>({ drawnKey: null });
   // Bumped when the box changes size, to render sharp at the new scale.
   const [width, setWidth] = useState(0);
+  // The strip-text setting is part of a preview (fix plan item 3), so its
+  // value belongs in the render key: a text change re-renders the rolls and
+  // never serves a stale cached canvas.
+  const footerOn = usePref("footerTextOn", false);
+  const footerText = usePref("footerText", "");
+  const footerKeepDate = usePref("footerKeepDate", true);
+  const footerKey = footerOn ? `f:${footerText}|${footerKeepDate ? 1 : 0}` : "f:off";
   const canvasDef = useMemo(() => getCanvasForLayout(layoutId, shapeId), [layoutId, shapeId]);
-  const key = `${template.id}:${layoutId}:${shapeId}`;
+  const key = `${template.id}:${layoutId}:${shapeId}:${footerKey}`;
 
   useEffect(() => {
     let alive = true;
@@ -78,7 +87,9 @@ export function useStripCanvas({ template, layoutId, shapeId, canvasRef, boxRef 
           { length: cutCount },
           (_, i) => samples[i % Math.max(samples.length, 1)] ?? null
         );
-        await awaitFonts(template.elements);
+        // The resolved set, so a strip-text caption's own characters load in
+        // the face that will draw them (fix plan item 3).
+        await awaitFonts(resolveStripElements(template));
         const assets = template.elements.flatMap((el) =>
           el.type === "sticker" || el.type === "frill" ? [el.asset] : []
         );

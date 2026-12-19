@@ -8,7 +8,8 @@ import { useEffect } from "react";
 import { useSessionStore, type SaveState } from "@/store/session";
 import { getCutsForLayout, getCanvasForLayout } from "@/lib/layouts";
 import { getTemplate } from "@/lib/templates";
-import { renderToOffscreen, awaitFonts, type PhotoSource } from "@/lib/rendering/renderer";
+import { footerEditsForSave, footerSettingsFromPrefs } from "@/lib/templates/footerText";
+import { renderToOffscreen, awaitFonts, resolveStripElements, type PhotoSource } from "@/lib/rendering/renderer";
 import { saveProject, type SavedProject } from "@/lib/storage/projects";
 import { getPref } from "@/lib/storage/prefs";
 import { clearDraft } from "@/lib/session/draft";
@@ -42,7 +43,9 @@ async function makeThumb(
   try {
     const template = getTemplate(templateId);
     const canvas = getCanvasForLayout(layoutId, shapeId);
-    await awaitFonts(template.elements);
+    // The resolved set, so a frozen caption's characters load in the face
+    // that will draw them (fix plan item 3).
+    await awaitFonts(resolveStripElements(template, overrides));
     const off = renderToOffscreen(
       { template, layoutId, shapeId, photos, elementsOverride: overrides },
       THUMB_WIDTH / canvas.w
@@ -80,6 +83,14 @@ export async function saveSessionProject(): Promise<SavedProject | null> {
   saving = true;
   session.setSaveState("saving");
   try {
+    const template = getTemplate(session.templateId);
+    // Freeze the strip-text choice (fix plan item 3): the caption (and the
+    // date visibility) is written into the saved overrides as ordinary
+    // edits, so a strip on the wall keeps the words it was made with even
+    // after the setting changes. Lines the person edited in Studio are
+    // already permanent and are not frozen.
+    const frozen = footerEditsForSave(template, session.elementOverrides, footerSettingsFromPrefs());
+    const savedOverrides = [...session.elementOverrides, ...frozen];
     const blobs = await Promise.all(photos.map(photoBlob));
     const kept = blobs.flatMap((blob, slotIndex) => (blob ? [{ blob, slotIndex }] : []));
     if (kept.length === 0) {
@@ -90,7 +101,7 @@ export async function saveSessionProject(): Promise<SavedProject | null> {
       session.templateId,
       session.layoutId,
       session.shapeId,
-      session.elementOverrides,
+      savedOverrides,
       photos
     );
     const saved = await saveProject({
@@ -99,7 +110,7 @@ export async function saveSessionProject(): Promise<SavedProject | null> {
       templateId: session.templateId,
       layoutId: session.layoutId,
       shapeId: session.shapeId,
-      elementOverrides: session.elementOverrides,
+      elementOverrides: savedOverrides,
       photos: kept,
       thumb,
     });
